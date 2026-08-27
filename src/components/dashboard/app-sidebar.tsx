@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Radar, ShieldPlus } from "lucide-react";
 
+import { AuthStatus } from "@/components/auth/auth-status";
+import { MockUserSwitcher } from "@/components/dashboard/mock-user-switcher";
 import {
   Sidebar,
   SidebarContent,
@@ -73,11 +75,9 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
-        {/* Real account info + logout replaces this in chunk 7 (Cognito auth). */}
-        <div className="text-muted-foreground px-2 py-1.5 text-xs group-data-[collapsible=icon]:hidden">
-          Signed in as demo user
-        </div>
+      <SidebarFooter className="gap-2">
+        <MockUserSwitcher />
+        <AuthStatus />
       </SidebarFooter>
     </Sidebar>
   );

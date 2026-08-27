@@ -15,7 +15,10 @@ export function renderWithQueryClient(ui: ReactElement) {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
 
-  return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
-  );
+  return {
+    ...render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>),
+    // Exposed so tests can assert on cache behavior (e.g. that switching
+    // identity clears it) rather than only on rendered output.
+    queryClient,
+  };
 }

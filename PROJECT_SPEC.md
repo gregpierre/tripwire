@@ -206,11 +206,28 @@ and committed before moving to the next:
 
 ## Status
 
-Chunks 1-6 complete: Node installed, spec written, app scaffolded, mock API
-contract + data layer built and under test, app shell in place, dashboard
-token list + token detail page built and wired to TanStack Query, including
-the disable/re-arm action against PATCH /tokens/:id. Next up is chunk 7
-(Cognito auth). This doc is updated whenever a decision here changes.
+Chunks 1-7 complete. Auth is real (AWS Cognito) end to end: signup → emailed
+code → confirm → login → protected routes → logout, with proactive token
+refresh and an open-redirect-guarded `?next=` return path. Token data is still
+mocked; the dev-only sidebar switcher picks which seeded account to view, so
+per-user isolation is demonstrable live. Next up is chunk 8 (deploy wizard).
+This doc is updated whenever a decision here changes.
+
+### Auth architecture (chunk 7)
+
+Two layers of route gating, and it matters which is which:
+
+- `src/proxy.ts` (Next.js 16's renamed `middleware.ts`) reads a marker cookie
+  that holds **no token and no PII**, purely to redirect before the shell
+  paints. It is a UX optimization, **not** the security boundary — the cookie
+  is forgeable.
+- `RequireAuth` is the real check: a valid Cognito session, refreshed if
+  stale. It also clears the marker cookie when there's no session, which is
+  how a stale cookie self-heals rather than causing a redirect loop.
+
+Verified by forging the cookie against a running server: the response is 200
+but contains only skeleton markup — no token data leaks. Forging it buys an
+empty shell.
 
 ### Testing note (added during chunk 6)
 

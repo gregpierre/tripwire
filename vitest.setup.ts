@@ -23,3 +23,35 @@ afterEach(() => {
 if (typeof document !== "undefined" && !document.elementFromPoint) {
   document.elementFromPoint = () => null;
 }
+
+// In Vitest's jsdom environment `window === globalThis`, so `window.localStorage`
+// resolves to Node 26's *experimental* global localStorage rather than jsdom's
+// implementation — and that global is undefined unless node is started with
+// --localstorage-file, emitting an ExperimentalWarning on access.
+//
+// The app tolerates this (every access is guarded and wrapped in try/catch, as
+// it must be for private-mode browsers), but tolerating it means the
+// persistence path would never actually be exercised by a test. A minimal
+// in-memory Storage makes it real and deterministic.
+// Defined unconditionally rather than behind an `if (!window.localStorage)`
+// check, because *reading* that property is itself what invokes Node's getter
+// and emits the warning.
+if (typeof window !== "undefined") {
+  const store = new Map<string, string>();
+
+  const memoryStorage: Storage = {
+    get length() {
+      return store.size;
+    },
+    key: (index) => [...store.keys()][index] ?? null,
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => void store.set(key, String(value)),
+    removeItem: (key) => void store.delete(key),
+    clear: () => store.clear(),
+  };
+
+  Object.defineProperty(window, "localStorage", {
+    value: memoryStorage,
+    configurable: true,
+  });
+}

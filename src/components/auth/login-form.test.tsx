@@ -96,6 +96,39 @@ describe("LoginForm", () => {
     expect(screen.getByText(/your account is verified/i)).toBeInTheDocument();
   });
 
+  it("returns the user to where they were headed after signing in", async () => {
+    searchParams = new URLSearchParams({ next: "/tokens/tok_a71f03" });
+    auth.login.mockResolvedValue({ sub: "s", email: "a@example.com", emailVerified: true });
+    render(<LoginForm />);
+
+    await fillAndSubmit("a@example.com", "Str0ng!pass");
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/tokens/tok_a71f03"));
+  });
+
+  /**
+   * Open-redirect guard. Without it, an attacker could send a phishing link to
+   * OUR login page carrying ?next=https://evil.example — the victim signs in
+   * for real, then gets bounced to the attacker's site at the exact moment
+   * their guard is down and they trust what they're looking at.
+   */
+  it.each([
+    ["absolute URL", "https://evil.example/steal"],
+    ["protocol-relative", "//evil.example"],
+    ["backslash trick", "/\\evil.example"],
+    ["javascript scheme", "javascript:alert(1)"],
+  ])("refuses to redirect off-site via ?next (%s)", async (_label, next) => {
+    searchParams = new URLSearchParams({ next });
+    auth.login.mockResolvedValue({ sub: "s", email: "a@example.com", emailVerified: true });
+    render(<LoginForm />);
+
+    await fillAndSubmit("a@example.com", "Str0ng!pass");
+
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    expect(push).toHaveBeenCalledWith("/dashboard");
+    expect(push).not.toHaveBeenCalledWith(next);
+  });
+
   it("disables the submit button while signing in", async () => {
     let resolveLogin: (u: never) => void = () => {};
     auth.login.mockReturnValue(new Promise((r) => { resolveLogin = r; }));

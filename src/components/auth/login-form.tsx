@@ -22,6 +22,26 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { getAuthErrorMessage, isUserNotConfirmed } from "@/lib/auth/auth-errors";
 import { loginSchema, type LoginValues } from "@/lib/auth/auth-schemas";
 
+/**
+ * Resolves the post-login destination from `?next=`.
+ *
+ * Guards against an open redirect: `?next=https://evil.example` or
+ * `?next=//evil.example` would otherwise let an attacker send a phishing link
+ * to *our* login page that bounces the victim to their site immediately after
+ * a real, successful sign-in — which is exactly when a user's guard is down.
+ * Only same-site absolute paths are allowed through.
+ */
+function safeNextPath(next: string | null): string {
+  const fallback = "/dashboard";
+  if (!next) return fallback;
+  // Must start with a single "/" — rejects "https://…", "//host", and any
+  // scheme-relative or protocol-prefixed form.
+  if (!next.startsWith("/") || next.startsWith("//")) return fallback;
+  // Backslashes are treated as slashes by some browsers ("/\evil.example").
+  if (next.includes("\\")) return fallback;
+  return next;
+}
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -41,7 +61,7 @@ export function LoginForm() {
     setSubmitError(null);
     try {
       await login(values.email, values.password);
-      router.push("/dashboard");
+      router.push(safeNextPath(searchParams.get("next")));
     } catch (error) {
       // An unconfirmed account isn't a credential failure — the password was
       // fine, the email was just never verified. Route them to finish that

@@ -55,8 +55,17 @@ export function TokenFilters({ value, onChange }: TokenFiltersProps) {
             onChange({ ...value, type: type as TokenFiltersState["type"] })
           }
         >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="All types" />
+          <SelectTrigger className="w-[180px]" aria-label="Token type">
+            {/*
+              Base UI's SelectValue shows the raw value unless given a
+              function child to format it — without this the trigger reads
+              "aws-access-key" instead of "AWS access key".
+            */}
+            <SelectValue placeholder="All types">
+              {(value: TokenFiltersState["type"]) =>
+                value === "all" ? "All types" : (TOKEN_TYPE_META[value]?.label ?? value)
+              }
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All types</SelectItem>
@@ -69,6 +78,8 @@ export function TokenFilters({ value, onChange }: TokenFiltersProps) {
         </Select>
 
         <Input
+          type="search"
+          aria-label="Search tokens by name"
           placeholder="Search by name…"
           value={value.search}
           onChange={(e) => onChange({ ...value, search: e.target.value })}

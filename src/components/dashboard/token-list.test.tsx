@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { renderWithQueryClient } from "@/test/render-with-query-client";
@@ -34,6 +34,24 @@ describe("TokenList", () => {
     expect(await screen.findByText("customers.billing_contacts honeyrow")).toBeInTheDocument();
     expect(screen.queryByText("Legacy jump-box credentials")).not.toBeInTheDocument(); // armed
     expect(screen.getAllByRole("button", { name: /disable|re-arm/i })).toHaveLength(4);
+  });
+
+  /**
+   * Regression: Base UI's SelectValue renders the raw value unless given a
+   * function child to format it, so the trigger read "aws-access-key" instead
+   * of "AWS access key".
+   */
+  it("shows the human label, not the raw enum value, in the type filter", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<TokenList />);
+    await screen.findByText("Finance S3 decoy key");
+
+    const typeFilter = screen.getByRole("combobox", { name: /token type/i });
+    await user.click(typeFilter);
+    await user.click(await screen.findByRole("option", { name: "AWS access key" }));
+
+    await waitFor(() => expect(typeFilter).toHaveTextContent("AWS access key"));
+    expect(typeFilter).not.toHaveTextContent("aws-access-key");
   });
 
   it("filters by name search, case-insensitively", async () => {
