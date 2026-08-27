@@ -194,8 +194,24 @@ and committed before moving to the next:
 
 ## Status
 
-Chunks 1-5 complete: Node installed, spec written, app scaffolded, mock API
-contract + data layer built and under test, app shell (sidebar + route
-skeletons for all 8 routes) in place. Next up is chunk 6 (dashboard token
-list — the first real feature). This doc is updated whenever a decision here
-changes.
+Chunks 1-6 complete: Node installed, spec written, app scaffolded, mock API
+contract + data layer built and under test, app shell in place, dashboard
+token list + token detail page built and wired to TanStack Query, including
+the disable/re-arm action against PATCH /tokens/:id. Next up is chunk 7
+(Cognito auth). This doc is updated whenever a decision here changes.
+
+### Testing note (added during chunk 6)
+
+No browser tool is available in this environment, so UI verification uses
+React Testing Library + jsdom component tests instead of manual clicking —
+real renders, real simulated clicks (`@testing-library/user-event`), against
+the real mock api layer (not mocked functions), with a final read-back to
+confirm persistence. See `src/components/dashboard/*.test.tsx` for the
+pattern (`renderWithQueryClient` in `src/test/`). Two Vitest 4 gotchas hit
+along the way, worth knowing for future test files:
+- `environmentMatchGlobs` (config-level per-path test environment) was
+  removed in Vitest 4. Use a `// @vitest-environment jsdom` docblock at the
+  top of the file instead.
+- RTL's automatic `afterEach(cleanup)` only self-registers when it finds a
+  global `afterEach`, which requires `test.globals: true`. Without that, add
+  `afterEach(cleanup)` explicitly — done once in `vitest.setup.ts` here.

@@ -7,7 +7,13 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    // Plain api/lib tests run in "node" (fast, no DOM needed). Component
+    // tests need a real DOM, so they opt into jsdom individually with a
+    // `// @vitest-environment jsdom` docblock at the top of the file.
+    // (`environmentMatchGlobs`, the config-level way to do this by path, was
+    // removed in Vitest 4.)
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    setupFiles: ["./vitest.setup.ts"],
+    include: ["src/**/*.test.{ts,tsx}"],
   },
 });
