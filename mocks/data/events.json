@@ -1,0 +1,182 @@
+{
+  "usr_demo": [
+    {
+      "id": "evt_3d81f0",
+      "tokenId": "tok_9e18b5",
+      "tokenType": "decoy-file",
+      "timestamp": "2026-07-29T21:37:12Z",
+      "sourceIp": "104.28.213.19",
+      "geolocation": {
+        "country": "United States",
+        "countryCode": "US",
+        "city": "Dallas",
+        "lat": 32.7767,
+        "lng": -96.797
+      },
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Microsoft Office/16.0 (Word)",
+      "alertsSent": ["email", "slack"],
+      "severity": "critical"
+    },
+    {
+      "id": "evt_7a2c45",
+      "tokenId": "tok_c40d7a",
+      "tokenType": "database-row",
+      "timestamp": "2026-08-11T13:22:08Z",
+      "sourceIp": "91.132.139.84",
+      "geolocation": {
+        "country": "Bulgaria",
+        "countryCode": "BG",
+        "city": "Sofia",
+        "lat": 42.6977,
+        "lng": 23.3219
+      },
+      "userAgent": "psql/16.2",
+      "alertsSent": ["email"],
+      "severity": "info"
+    },
+    {
+      "id": "evt_b19e63",
+      "tokenId": "tok_c40d7a",
+      "tokenType": "database-row",
+      "timestamp": "2026-08-19T08:05:44Z",
+      "sourceIp": "41.79.216.55",
+      "geolocation": {
+        "country": "Nigeria",
+        "countryCode": "NG",
+        "city": "Lagos",
+        "lat": 6.5244,
+        "lng": 3.3792
+      },
+      "userAgent": "python-requests/2.32.3",
+      "alertsSent": ["email", "sns"],
+      "severity": "warning"
+    },
+    {
+      "id": "evt_5f0a92",
+      "tokenId": "tok_a71f03",
+      "tokenType": "aws-access-key",
+      "timestamp": "2026-08-24T02:14:07Z",
+      "sourceIp": "45.155.205.233",
+      "geolocation": {
+        "country": "Netherlands",
+        "countryCode": "NL",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lng": 4.9041
+      },
+      "userAgent": "aws-cli/2.17.32 Python/3.12.4 Linux/6.8.0 exec-env/CloudShell",
+      "alertsSent": ["email", "slack"],
+      "severity": "warning"
+    },
+    {
+      "id": "evt_5f0a93",
+      "tokenId": "tok_a71f03",
+      "tokenType": "aws-access-key",
+      "timestamp": "2026-08-24T02:14:52Z",
+      "sourceIp": "45.155.205.233",
+      "geolocation": {
+        "country": "Netherlands",
+        "countryCode": "NL",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lng": 4.9041
+      },
+      "userAgent": "python-requests/2.32.3",
+      "alertsSent": ["email", "slack"],
+      "severity": "warning"
+    },
+    {
+      "id": "evt_c84b17",
+      "tokenId": "tok_a71f03",
+      "tokenType": "aws-access-key",
+      "timestamp": "2026-08-26T19:41:33Z",
+      "sourceIp": "185.220.101.47",
+      "geolocation": {
+        "country": "Germany",
+        "countryCode": "DE",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lng": 8.6821
+      },
+      "userAgent": "Boto3/1.35.14 Python/3.11.9 Linux/5.15.0",
+      "alertsSent": ["email", "slack"],
+      "severity": "critical"
+    },
+    {
+      "id": "evt_c84b18",
+      "tokenId": "tok_84a3de",
+      "tokenType": "api-endpoint",
+      "timestamp": "2026-08-26T19:44:02Z",
+      "sourceIp": "185.220.101.47",
+      "geolocation": {
+        "country": "Germany",
+        "countryCode": "DE",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lng": 8.6821
+      },
+      "userAgent": "curl/8.9.1",
+      "requestDetails": {
+        "method": "GET",
+        "path": "/v1/admin/export",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer <redacted-by-tripwire>"
+        }
+      },
+      "alertsSent": ["email", "slack", "sns"],
+      "severity": "critical"
+    },
+    {
+      "id": "evt_c84b19",
+      "tokenId": "tok_84a3de",
+      "tokenType": "api-endpoint",
+      "timestamp": "2026-08-26T19:44:19Z",
+      "sourceIp": "185.220.101.47",
+      "geolocation": {
+        "country": "Germany",
+        "countryCode": "DE",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lng": 8.6821
+      },
+      "userAgent": "curl/8.9.1",
+      "requestDetails": {
+        "method": "GET",
+        "path": "/v1/admin/export?format=json&limit=10000",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer <redacted-by-tripwire>"
+        }
+      },
+      "alertsSent": ["email", "slack", "sns"],
+      "severity": "critical"
+    }
+  ],
+  "usr_second": [
+    {
+      "id": "evt_9012ad",
+      "tokenId": "tok_bb2f48",
+      "tokenType": "api-endpoint",
+      "timestamp": "2026-08-02T10:15:30Z",
+      "sourceIp": "176.65.148.12",
+      "geolocation": {
+        "country": "Poland",
+        "countryCode": "PL",
+        "city": "Warsaw",
+        "lat": 52.2297,
+        "lng": 21.0122
+      },
+      "userAgent": "Go-http-client/2.0",
+      "requestDetails": {
+        "method": "POST",
+        "path": "/api/v2/invoices/bulk",
+        "headers": {
+          "content-type": "application/json"
+        }
+      },
+      "alertsSent": ["email", "slack"],
+      "severity": "warning"
+    }
+  ]
+}
