@@ -177,18 +177,29 @@ and committed before moving to the next:
      The tiny route handler that sets the `has_session` cookie must `await cookies()` —
      Next.js 16 removed the synchronous fallback for `cookies()`/`headers()`/`params`.
 8. Deploy wizard (4 steps)
-   - **Note:** the `aws-access-key` generator must produce a string that looks
-     realistic but is *not* a structurally valid AWS access key (see the security note
-     added to `docs/token-types/aws-access-key.md` in chunk 10 — write the generator and
-     that doc together so the reasoning and the code stay in sync).
+   - **Note:** `aws-access-key` tokens have two modes (confirmed with Person A —
+     see `docs/token-types/aws-access-key.md`):
+     - `simulated` (**default**) — a fabricated, inert key. Creates no AWS
+       resources. Its generated string must be *structurally invalid* (hyphens
+       break the `AKIA` + 16-alphanumeric pattern) so a fake key committed to a
+       public repo can't trip GitHub secret scanning and AWS's automated
+       leaked-credential quarantine.
+     - `live` — Person A's backend provisions a real IAM user with a deny-all
+       permissions boundary; detection comes from CloudTrail logging the denied
+       API call. A real credential, so the invalid-format rule does *not* apply
+       (and must not — it has to be a genuine key).
+   - **Open contract question:** `AwsKeyMetadata` and the `aws-access-key`
+     branch of `DeployTokenConfig` need a `mode` field to carry this. Not yet
+     added — see "Pending contract change" below.
 9. Event feed: table → chart → map, with hand-authored `events.json`
 10. Per-token-type docs
-    - **Note:** `docs/token-types/aws-access-key.md` must explain *why* the generated
-      key is deliberately invalid-format (wrong length/prefix/checksum) — real-looking
-      fake AWS keys pushed to a public GitHub repo can trip GitHub's secret scanning and
-      AWS's automated leaked-credential response (which tries to lock down the
-      "compromised" key), even though nothing real was ever leaked. Worth calling out
-      as a lesson in the writeup, not just a code comment.
+    - `docs/token-types/aws-access-key.md` — **written early** (during chunk 7),
+      since Person A's two-mode design landed then. Covers both modes, the
+      secret-scanning hazard, CloudTrail detection, the `sts:GetCallerIdentity`
+      nuance (it can't be denied by IAM policy, so an attacker's first recon
+      call succeeds and is logged), placement guidance, and false-positive
+      sources. Remaining docs: `database-row.md`, `decoy-file.md`,
+      `api-endpoint.md`.
 11. Polish pass: loading/empty/error states, dark mode, responsive
 12. Prod smoke test against the live Vercel URL
 
