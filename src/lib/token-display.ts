@@ -32,6 +32,13 @@ export function getMetadataFields(token: Token): { label: string; value: string 
   switch (metadata.type) {
     case "aws-access-key":
       return [
+        {
+          label: "Mode",
+          value:
+            metadata.mode === "live"
+              ? "Live (real IAM user, deny-all)"
+              : "Simulated (inert, no AWS resources)",
+        },
         { label: "Access key ID", value: metadata.accessKeyId },
         { label: "Region", value: metadata.region },
         { label: "Placement", value: metadata.placementHint },

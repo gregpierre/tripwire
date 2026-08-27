@@ -49,16 +49,33 @@ export type TokenMetadata =
   | DecoyFileMetadata
   | ApiEndpointMetadata;
 
+/**
+ * How an AWS key honeytoken is implemented. These detect different things —
+ * see docs/token-types/aws-access-key.md.
+ *
+ * `simulated` — a fabricated, inert string. No AWS resources exist. Detects
+ *   file ACCESS only (via the decoy file it's planted in); it cannot detect an
+ *   attacker who copies the key and tries it later.
+ * `live` — a real IAM user with a deny-all permissions boundary. Detects
+ *   actual CREDENTIAL USE, because CloudTrail logs the denied API call.
+ */
+export type AwsKeyMode = "simulated" | "live";
+
 export interface AwsKeyMetadata {
   type: "aws-access-key";
+  mode: AwsKeyMode;
   /**
-   * A deliberately INVALID-format fake AWS access key id.
+   * The access key id.
    *
-   * It must look AWS-shaped to a human attacker but must not match the real
-   * AWS key pattern (`AKIA` + exactly 16 uppercase alphanumerics), because a
-   * pattern-valid fake key committed to a public repo can trip GitHub secret
-   * scanning and AWS's automated leaked-credential response. See
-   * docs/token-types/aws-access-key.md.
+   * In `simulated` mode this is deliberately NOT a valid AWS format: it must
+   * look AWS-shaped to a human attacker but must not match `AKIA` + exactly 16
+   * uppercase alphanumerics, because a pattern-valid fake key committed to a
+   * public repo can trip GitHub secret scanning and AWS's automated
+   * leaked-credential quarantine.
+   *
+   * In `live` mode it is a genuine AWS key and therefore *does* match that
+   * pattern — necessarily so. Live keys must never be committed anywhere
+   * public, for exactly the reason above.
    */
   accessKeyId: string;
   region: string;
@@ -190,7 +207,10 @@ export interface UpdateTokenResponse {
 
 /** POST /tokens/deploy */
 export type DeployTokenConfig =
-  | { type: "aws-access-key"; region: string }
+  // `mode` defaults to "simulated" so deploying a token never provisions real
+  // AWS resources by accident. "live" requires Person A's backend to create an
+  // IAM user, so the wizard keeps it disabled until that exists.
+  | { type: "aws-access-key"; region: string; mode: AwsKeyMode }
   | { type: "database-row"; tableName: string; fields: Record<string, string> }
   | {
       type: "decoy-file";

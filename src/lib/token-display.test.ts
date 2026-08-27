@@ -14,16 +14,23 @@ function baseToken(overrides: Partial<Token>): Token {
     triggerCount: 0,
     alertChannels: [],
     tags: [],
-    metadata: { type: "aws-access-key", accessKeyId: "x", region: "y", placementHint: "z" },
+    metadata: {
+      type: "aws-access-key",
+      mode: "simulated",
+      accessKeyId: "x",
+      region: "y",
+      placementHint: "z",
+    },
     ...overrides,
   };
 }
 
 describe("getMetadataFields", () => {
-  it("flattens aws-access-key metadata", () => {
+  it("flattens simulated aws-access-key metadata, labelling it as inert", () => {
     const token = baseToken({
       metadata: {
         type: "aws-access-key",
+        mode: "simulated",
         accessKeyId: "AKIA-TEST-0000",
         region: "us-east-1",
         placementHint: "~/.aws/credentials",
@@ -31,10 +38,32 @@ describe("getMetadataFields", () => {
     });
 
     expect(getMetadataFields(token)).toEqual([
+      { label: "Mode", value: "Simulated (inert, no AWS resources)" },
       { label: "Access key ID", value: "AKIA-TEST-0000" },
       { label: "Region", value: "us-east-1" },
       { label: "Placement", value: "~/.aws/credentials" },
     ]);
+  });
+
+  /**
+   * The mode is the difference between "this string is fake" and "this is a
+   * real IAM user in your AWS account", so it has to be visible on the detail
+   * page rather than buried in the API response.
+   */
+  it("distinguishes live mode, which is a real AWS credential", () => {
+    const token = baseToken({
+      metadata: {
+        type: "aws-access-key",
+        mode: "live",
+        accessKeyId: "AKIAIOSFODNN7EXAMPLE",
+        region: "us-east-1",
+        placementHint: "~/.aws/credentials",
+      },
+    });
+
+    const mode = getMetadataFields(token).find((f) => f.label === "Mode");
+    expect(mode?.value).toMatch(/live/i);
+    expect(mode?.value).toMatch(/real IAM user/i);
   });
 
   it("expands each field of a database-row's fakeRecordPreview into its own row", () => {

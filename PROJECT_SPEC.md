@@ -188,9 +188,10 @@ and committed before moving to the next:
        permissions boundary; detection comes from CloudTrail logging the denied
        API call. A real credential, so the invalid-format rule does *not* apply
        (and must not — it has to be a genuine key).
-   - **Open contract question:** `AwsKeyMetadata` and the `aws-access-key`
-     branch of `DeployTokenConfig` need a `mode` field to carry this. Not yet
-     added — see "Pending contract change" below.
+   - **Contract:** `mode` is on `AwsKeyMetadata` and `DeployTokenConfig` as of
+     chunk 7. The wizard offers **simulated only**; `live` is shown but
+     disabled ("needs Person A's backend"), so no demo click can provision real
+     AWS resources.
 9. Event feed: table → chart → map, with hand-authored `events.json`
 10. Per-token-type docs
     - `docs/token-types/aws-access-key.md` — **written early** (during chunk 7),

@@ -80,7 +80,7 @@ narrows it.
 
 | `type` | Fields |
 |--------|--------|
-| `aws-access-key` | `accessKeyId`, `region`, `placementHint` |
+| `aws-access-key` | `mode`, `accessKeyId`, `region`, `placementHint` |
 | `database-row` | `tableName`, `fakeRecordPreview` (a `Record<string,string>`), `placementHint` |
 | `decoy-file` | `fileName`, `fileSizeBytes`, `downloadUrl`, `placementHint` |
 | `api-endpoint` | `endpointUrl`, `method`, `placementHint` |
@@ -90,11 +90,25 @@ narrows it.
 token fires months later, that string is the difference between "something
 touched token tok_a71f03" and "someone is on jump-box-03".
 
-> **Security note on `accessKeyId`:** the generated value must look AWS-shaped
-> to a human but must **not** match the real AWS key pattern (`AKIA` followed by
-> exactly 16 uppercase alphanumerics). A pattern-valid fake key committed to a
-> public repo can trip GitHub secret scanning and AWS's automated
-> leaked-credential response. See `docs/token-types/aws-access-key.md`.
+**`mode` on `aws-access-key`** is `"simulated"` (default) or `"live"`, and it
+changes what the token can detect:
+
+- `simulated` — an inert fabricated string. No AWS resources exist. Detects
+  file *access* only, via the decoy file it's planted in.
+- `live` — a real IAM user with a deny-all permissions boundary. Detects actual
+  *credential use*, because CloudTrail logs the denied API call.
+
+> **Security note on `accessKeyId`:** in `simulated` mode the value must look
+> AWS-shaped to a human but must **not** match the real AWS key pattern (`AKIA`
+> followed by exactly 16 uppercase alphanumerics) — a pattern-valid fake key
+> committed to a public repo can trip GitHub secret scanning and AWS's
+> automated leaked-credential quarantine. In `live` mode it *is* a real key and
+> therefore necessarily matches that pattern, which is why live keys must never
+> be committed anywhere public. See `docs/token-types/aws-access-key.md`.
+
+A consequence worth knowing when reading event data: **only `live` keys can
+have trigger events of their own**, since a simulated key is inert and nothing
+can use it. Enforced by a test in `src/lib/api/events.test.ts`.
 
 ### TriggerEvent
 
@@ -183,7 +197,7 @@ Request:
 
 | `type` | `config` fields |
 |--------|-----------------|
-| `aws-access-key` | `region` |
+| `aws-access-key` | `region`, `mode` (`simulated` \| `live`) |
 | `database-row` | `tableName`, `fields` (`Record<string,string>`) |
 | `decoy-file` | `fileName`, `template` (`passwords` \| `ssh-keys` \| `customer-export`) |
 | `api-endpoint` | `path`, `method` |

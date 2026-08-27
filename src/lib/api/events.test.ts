@@ -157,6 +157,36 @@ describe("seed data integrity", () => {
     }
   });
 
+  /**
+   * Domain rule, not just a data check. A `simulated` AWS key is an inert
+   * string — nothing can "use" it, so it cannot generate a trigger event of
+   * its own. (Access to the decoy FILE it sits in fires that file's token
+   * instead.) Only `live` mode, where CloudTrail logs a real denied API call,
+   * can produce events against the key token itself.
+   *
+   * So an aws-access-key token with events must be in live mode. See
+   * docs/token-types/aws-access-key.md.
+   */
+  it("only live-mode AWS keys have trigger events of their own", async () => {
+    for (const userId of MOCK_USER_IDS) {
+      setCurrentMockUserId(userId);
+
+      const { tokens } = await getTokens({ pageSize: 1000 });
+      const { events } = await getEvents({ pageSize: 1000 });
+
+      for (const token of tokens) {
+        if (token.metadata.type !== "aws-access-key") continue;
+        if (token.metadata.mode === "live") continue;
+
+        const forToken = events.filter((e) => e.tokenId === token.id);
+        expect(
+          forToken,
+          `${token.id} is simulated but has ${forToken.length} event(s); a simulated key is inert and cannot be used`,
+        ).toHaveLength(0);
+      }
+    }
+  });
+
   it("a token with triggers is not still marked armed", async () => {
     for (const userId of MOCK_USER_IDS) {
       setCurrentMockUserId(userId);
