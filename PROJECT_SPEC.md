@@ -43,6 +43,13 @@ layer gets swapped out, not the components that use it.
 API calls, which conflicts with our hand-rolled, swappable mock API layer. We only need
 auth, so we use the lighter SDK Amplify itself wraps internally.
 
+**shadcn composition pattern (`base-nova`/Base UI):** components that need to render as
+a different element (e.g. a `SidebarMenuButton` that's really a `next/link` `<Link>`)
+take a `render={<Link href="..." />}` prop, not the classic Radix `asChild`+`children`
+pattern. `SidebarMenuButton render={<Link href={url} />}>{children}</SidebarMenuButton>`
+merges the button's behavior/classes onto the `<Link>` and renders `children` inside it.
+Expect this again in the wizard (radio/toggle groups) and any dialogs.
+
 ## Mock API contract
 
 Everything the UI reads/writes goes through `src/lib/api/tokens.ts` and
@@ -187,6 +194,8 @@ and committed before moving to the next:
 
 ## Status
 
-Chunks 1-4 complete: Node installed, spec written, app scaffolded and committed,
-mock API contract + data layer built and under test. Next up is chunk 5 (app
-shell). This doc is updated whenever a decision here changes.
+Chunks 1-5 complete: Node installed, spec written, app scaffolded, mock API
+contract + data layer built and under test, app shell (sidebar + route
+skeletons for all 8 routes) in place. Next up is chunk 6 (dashboard token
+list — the first real feature). This doc is updated whenever a decision here
+changes.
