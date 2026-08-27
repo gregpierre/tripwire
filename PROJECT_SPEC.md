@@ -1,0 +1,174 @@
+# TripWire — Project Spec
+
+## What this app does
+
+TripWire is a honeytoken-based breach detection dashboard. A honeytoken is a fake
+credential, fake database row, fake file, or fake API endpoint planted somewhere a
+legitimate user would never touch it — so any interaction with it is a near-certain
+signal that an attacker is poking around. TripWire lets a user:
+
+- Generate honeytokens of a few types (fake AWS access key, fake database row, fake
+  decoy file like `passwords.txt`, fake API endpoint)
+- See all their deployed tokens on a dashboard, with a status of `armed`, `triggered`,
+  or `disabled`
+- Get an event feed when a token is triggered — timestamp, source IP, geolocation,
+  user agent — visualized as a time-series chart and a map of trigger locations
+- Log in / sign up so each user only sees their own tokens
+
+This is a two-person project. **Person A** owns the real AWS backend (Lambda listeners
+that detect a trigger, honeytoken generation logic, DynamoDB/Postgres storage,
+SES/SNS/Slack alerting) — not started yet. **I (Person B)** own everything in this repo:
+the dashboard, the "deploy a honeytoken" wizard, the event/timeline visualization, auth,
+frontend deployment, and the per-token-type "how to plant this" docs.
+
+Because Person A hasn't started, this repo is built against a **mock API** — real UI,
+real auth, fake data — designed so that when the real backend exists, only the mock
+layer gets swapped out, not the components that use it.
+
+## Tech stack
+
+| Concern | Choice | Why |
+|---|---|---|
+| Framework | Next.js (App Router) + TypeScript | Structure/routing conventions, trivial Vercel deploy |
+| Styling / components | Tailwind CSS + shadcn/ui | Fast to build with, looks polished out of the box |
+| Data fetching | TanStack Query | Gives correct loading/error/cache behavior now, against mocks, with zero query-layer changes needed later |
+| Forms | react-hook-form + zod, shadcn `Field`/`FieldGroup`/`FieldError` primitives | Typed, validated forms; this shadcn version (`base-nova` style, Base UI-based) replaced the old RHF-coupled `Form` component with framework-agnostic `Field` building blocks wired to RHF manually |
+| Charts | Recharts | Time-series chart of trigger events |
+| Map | react-leaflet + OpenStreetMap tiles | Geo-map of trigger IPs, no API key needed |
+| Auth | AWS Cognito via `amazon-cognito-identity-js` | Real auth (not mocked), matches Person A's AWS backend, lighter than full Amplify |
+| Hosting | Vercel | Live from day one, trivial CI/CD for Next.js |
+
+**Why not full Amplify for auth:** Amplify's `Auth` category assumes it also owns your
+API calls, which conflicts with our hand-rolled, swappable mock API layer. We only need
+auth, so we use the lighter SDK Amplify itself wraps internally.
+
+## Mock API contract
+
+Everything the UI reads/writes goes through `src/lib/api/tokens.ts` and
+`src/lib/api/events.ts`. Today those files read from local JSON in `mocks/data/`;
+later, only their internals change to real `fetch` calls — no component, hook, or type
+changes needed. Full type definitions live in `src/lib/api/types.ts`.
+
+### Core types
+
+**Token**
+```ts
+{
+  id: string;                    // "tok_9f2ac1"
+  name: string;                  // user-given label
+  type: "aws-access-key" | "database-row" | "decoy-file" | "api-endpoint";
+  status: "armed" | "triggered" | "disabled";
+  createdAt: string;             // ISO 8601
+  lastTriggeredAt: string | null;
+  triggerCount: number;
+  alertChannels: ("email" | "sns" | "slack")[];
+  metadata: TokenMetadata;       // discriminated union, per-type fields
+  tags: string[];
+}
+```
+
+**TriggerEvent**
+```ts
+{
+  id: string;                    // "evt_4a1c.."
+  tokenId: string;
+  tokenType: Token["type"];
+  timestamp: string;             // ISO 8601
+  sourceIp: string;
+  geolocation: { country: string; countryCode: string; city: string; lat: number; lng: number };
+  userAgent: string;
+  requestDetails?: { method?: string; path?: string; headers?: Record<string, string> };
+  alertsSent: ("email" | "sns" | "slack")[];
+  severity: "info" | "warning" | "critical";
+}
+```
+
+### Endpoints (mocked today, real shape for later)
+
+- `GET /tokens` — params: `status?, type?, search?, page?, pageSize?` → `{ tokens: Token[], total, page, pageSize }`
+- `GET /tokens/:id` — → `{ token: Token }` (powers `tokens/[id]/page.tsx`; 404/null if not found or not owned by the caller)
+- `POST /tokens/deploy` — body: `{ name, type, alertChannels, tags?, config }` (config is
+  a discriminated union matching the chosen type's fields) → `{ token: Token, snippet: string, downloadUrl?: string }`
+- `PATCH /tokens/:id` — body: `{ status: Token["status"] }` → `{ token: Token }` (used by the dashboard's disable/re-arm action — this is currently the only way a token's status changes outside of a real trigger event)
+- `GET /events` — params: `tokenId?, from?, to?, severity?, page?, pageSize?` → `{ events: TriggerEvent[], total, page, pageSize }`
+
+No endpoint takes a `userId` param — scoping to "my tokens only" happens via the auth
+token (Cognito access token on the request), never a client-supplied id. The mock layer
+has to actually simulate this (see chunk 4 note below) rather than just serving one
+shared list, so we're testing real per-user isolation, not assuming it.
+
+Full prose version with example JSON payloads: `docs/architecture/mock-api-contract.md`
+(written alongside the actual types in chunk 4).
+
+## Folder structure
+
+```
+tripwire/
+├── PROJECT_SPEC.md              (this file)
+├── README.md
+├── .env.local.example
+├── docs/
+│   ├── token-types/              # "how to plant this" docs, one per token type
+│   ├── architecture/mock-api-contract.md
+│   └── cognito-setup.md
+├── mocks/data/                   # tokens.json, events.json — hand-authored fake data
+├── src/
+│   ├── app/
+│   │   ├── (auth)/{login,signup,confirm}/page.tsx
+│   │   └── (dashboard)/{dashboard,tokens/[id],deploy,events}/page.tsx
+│   ├── components/{ui,shared,dashboard,wizard,events,auth}/
+│   ├── lib/
+│   │   ├── api/          # types.ts, tokens.ts, events.ts, client.ts — THE SWAP SEAM
+│   │   ├── mocks/        # delay.ts, token-generators.ts, seed.ts
+│   │   └── auth/         # cognito-config.ts, auth-client.ts, session.ts, auth-context.tsx
+│   ├── hooks/             # use-tokens.ts, use-events.ts, use-auth.ts
+│   └── proxy.ts           # route-protection pre-check (Next.js 16 renamed middleware.ts -> proxy.ts)
+```
+
+## Build sequence
+
+We build this in small, reviewable chunks — one feature at a time, explained, tested,
+and committed before moving to the next:
+
+1. Node install ✅
+2. `PROJECT_SPEC.md` ✅ (this doc)
+3. Scaffold Next.js app + shadcn init + git + GitHub + Vercel deploy skeleton
+4. Mock API contract + mock data layer (`lib/api/types.ts`, `mocks/data/tokens.json`, `lib/mocks/*`, `lib/api/tokens.ts`)
+   - **Note:** `lib/mocks/seed.ts` must model *multiple* fake users, each with their own
+     separate token/event lists (not one shared pool), and the mock `getTokens()`/`getEvents()`
+     must filter by the "current" mock user. This is how we actually exercise per-user
+     isolation now instead of assuming the real backend will handle it later.
+5. App shell (sidebar/topnav, route skeleton)
+6. Dashboard token list (real feature #1)
+   - **Note:** include a disable/re-arm action (button + confirm) on each token card,
+     wired to `PATCH /tokens/:id`. This is the only way `status` reaches `"disabled"`
+     in the current design, so it can't be skipped or deferred to polish.
+7. Cognito setup + auth screens
+   - **Note:** explicitly plan for access/ID token refresh here, not just login/logout.
+     Cognito access tokens expire in ~1 hour; `lib/auth/session.ts` needs a
+     `refreshIfNeeded()` (using the stored refresh token via
+     `CognitoUser.refreshSession`) called on app load and before/around token expiry —
+     otherwise we get silent session expiry as a bug discovered late, mid-demo.
+   - **Note (Next.js 16):** the route-protection file is `proxy.ts`, not `middleware.ts`
+     (renamed in Next.js 16; `export function proxy(request)` instead of `middleware`).
+     The tiny route handler that sets the `has_session` cookie must `await cookies()` —
+     Next.js 16 removed the synchronous fallback for `cookies()`/`headers()`/`params`.
+8. Deploy wizard (4 steps)
+   - **Note:** the `aws-access-key` generator must produce a string that looks
+     realistic but is *not* a structurally valid AWS access key (see the security note
+     added to `docs/token-types/aws-access-key.md` in chunk 10 — write the generator and
+     that doc together so the reasoning and the code stay in sync).
+9. Event feed: table → chart → map, with hand-authored `events.json`
+10. Per-token-type docs
+    - **Note:** `docs/token-types/aws-access-key.md` must explain *why* the generated
+      key is deliberately invalid-format (wrong length/prefix/checksum) — real-looking
+      fake AWS keys pushed to a public GitHub repo can trip GitHub's secret scanning and
+      AWS's automated leaked-credential response (which tries to lock down the
+      "compromised" key), even though nothing real was ever leaked. Worth calling out
+      as a lesson in the writeup, not just a code comment.
+11. Polish pass: loading/empty/error states, dark mode, responsive
+12. Prod smoke test against the live Vercel URL
+
+## Status
+
+Currently on step 3 (scaffold). This doc will be updated if a decision here changes.
