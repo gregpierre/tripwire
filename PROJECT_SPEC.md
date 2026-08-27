@@ -37,6 +37,7 @@ layer gets swapped out, not the components that use it.
 | Map | react-leaflet + OpenStreetMap tiles | Geo-map of trigger IPs, no API key needed |
 | Auth | AWS Cognito via `amazon-cognito-identity-js` | Real auth (not mocked), matches Person A's AWS backend, lighter than full Amplify |
 | Hosting | Vercel | Live from day one, trivial CI/CD for Next.js |
+| Tests | Vitest | Guards the api swap seam and seed-data integrity; `npm run check` runs typecheck + lint + tests |
 
 **Why not full Amplify for auth:** Amplify's `Auth` category assumes it also owns your
 API calls, which conflicts with our hand-rolled, swappable mock API layer. We only need
@@ -99,6 +100,21 @@ shared list, so we're testing real per-user isolation, not assuming it.
 
 Full prose version with example JSON payloads: `docs/architecture/mock-api-contract.md`
 (written alongside the actual types in chunk 4).
+
+### Working with the mock layer
+
+- **Latency.** Every mock call awaits `simulateLatency()` so loading states are
+  real during development. Tune it with `NEXT_PUBLIC_MOCK_LATENCY` in
+  `.env.local` — `0` for instant, `1` for the default 300-900ms, `3` for slow
+  (handy when checking a spinner). Always `0` under test.
+- **Switching users.** `setCurrentMockUserId()` in `src/lib/mocks/current-user.ts`
+  flips the acting user, so per-user isolation can be verified by hand as well
+  as by test.
+- **Tests.** `npm run check` = typecheck + lint + tests. The suite in
+  `src/lib/api/*.test.ts` covers scoping, filtering, pagination, the
+  404-not-403 rule, and cross-file consistency between `tokens.json` and
+  `events.json` (trigger counts, timestamps, and token types must agree) — so
+  expanding the seed data in chunk 9 can't silently desync it.
 
 ## Folder structure
 
@@ -171,4 +187,6 @@ and committed before moving to the next:
 
 ## Status
 
-Currently on step 3 (scaffold). This doc will be updated if a decision here changes.
+Chunks 1-4 complete: Node installed, spec written, app scaffolded and committed,
+mock API contract + data layer built and under test. Next up is chunk 5 (app
+shell). This doc is updated whenever a decision here changes.

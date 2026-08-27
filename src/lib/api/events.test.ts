@@ -1,0 +1,173 @@
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { MOCK_USER_IDS, setCurrentMockUserId } from "@/lib/mocks/current-user";
+import { resetMockStore } from "@/lib/mocks/seed";
+
+import { getEvents } from "./events";
+import { getTokens } from "./tokens";
+
+beforeEach(() => {
+  resetMockStore();
+  setCurrentMockUserId("usr_demo");
+});
+
+describe("getEvents — user scoping", () => {
+  it("returns only the current user's events", async () => {
+    const { total } = await getEvents();
+    expect(total).toBe(8);
+  });
+
+  it("returns a different set after switching user", async () => {
+    setCurrentMockUserId("usr_second");
+    const { events, total } = await getEvents();
+
+    expect(total).toBe(1);
+    expect(events[0].tokenId).toBe("tok_bb2f48");
+  });
+
+  it("does not return events for another user's token, even when asked by id", async () => {
+    setCurrentMockUserId("usr_second");
+
+    // tok_a71f03 belongs to usr_demo and has 3 events.
+    const { events, total } = await getEvents({ tokenId: "tok_a71f03" });
+
+    expect(events).toEqual([]);
+    expect(total).toBe(0);
+  });
+});
+
+describe("getEvents — filtering, sorting, pagination", () => {
+  it("filters by tokenId", async () => {
+    const { events, total } = await getEvents({ tokenId: "tok_a71f03" });
+
+    expect(total).toBe(3);
+    expect(events.every((e) => e.tokenId === "tok_a71f03")).toBe(true);
+  });
+
+  it("filters by severity", async () => {
+    const { total } = await getEvents({ severity: "critical" });
+    expect(total).toBe(4);
+  });
+
+  it("filters by an inclusive date range", async () => {
+    const { total } = await getEvents({ from: "2026-08-20T00:00:00Z" });
+    expect(total).toBe(5);
+
+    const windowed = await getEvents({
+      from: "2026-08-01T00:00:00Z",
+      to: "2026-08-20T00:00:00Z",
+    });
+    expect(windowed.total).toBe(2);
+  });
+
+  it("treats range bounds as inclusive", async () => {
+    // evt_c84b17 sits exactly on this timestamp.
+    const { total } = await getEvents({
+      from: "2026-08-26T19:41:33Z",
+      to: "2026-08-26T19:41:33Z",
+    });
+
+    expect(total).toBe(1);
+  });
+
+  it("sorts newest first", async () => {
+    const { events } = await getEvents();
+    const timestamps = events.map((e) => e.timestamp);
+
+    expect(timestamps).toEqual([...timestamps].sort().reverse());
+  });
+
+  it("paginates", async () => {
+    const { events, total, pageSize } = await getEvents({
+      page: 2,
+      pageSize: 5,
+    });
+
+    expect(events).toHaveLength(3);
+    expect(total).toBe(8);
+    expect(pageSize).toBe(5);
+  });
+});
+
+/**
+ * Cross-file consistency.
+ *
+ * tokens.json and events.json are hand-authored and queried independently, so
+ * nothing stops them drifting apart — and a reviewer comparing a token detail
+ * page against the global event feed would spot it immediately. These tests
+ * fail loudly if chunk 9's larger event dataset lands without updating the
+ * matching token counters.
+ */
+describe("seed data integrity", () => {
+  it("every event points at a token owned by the same user", async () => {
+    for (const userId of MOCK_USER_IDS) {
+      setCurrentMockUserId(userId);
+
+      const { tokens } = await getTokens({ pageSize: 1000 });
+      const { events } = await getEvents({ pageSize: 1000 });
+      const tokenIds = new Set(tokens.map((t) => t.id));
+
+      for (const event of events) {
+        expect(tokenIds, `${event.id} references an unknown token`).toContain(
+          event.tokenId,
+        );
+      }
+    }
+  });
+
+  it("event tokenType matches the referenced token's type", async () => {
+    for (const userId of MOCK_USER_IDS) {
+      setCurrentMockUserId(userId);
+
+      const { tokens } = await getTokens({ pageSize: 1000 });
+      const { events } = await getEvents({ pageSize: 1000 });
+      const typeById = new Map(tokens.map((t) => [t.id, t.type]));
+
+      for (const event of events) {
+        expect(event.tokenType, `${event.id} has a stale tokenType`).toBe(
+          typeById.get(event.tokenId),
+        );
+      }
+    }
+  });
+
+  it("triggerCount and lastTriggeredAt agree with the event history", async () => {
+    for (const userId of MOCK_USER_IDS) {
+      setCurrentMockUserId(userId);
+
+      const { tokens } = await getTokens({ pageSize: 1000 });
+      const { events } = await getEvents({ pageSize: 1000 });
+
+      for (const token of tokens) {
+        const forToken = events.filter((e) => e.tokenId === token.id);
+
+        expect(token.triggerCount, `${token.id} triggerCount`).toBe(
+          forToken.length,
+        );
+
+        const newest = forToken
+          .map((e) => e.timestamp)
+          .sort()
+          .at(-1);
+
+        expect(token.lastTriggeredAt, `${token.id} lastTriggeredAt`).toBe(
+          newest ?? null,
+        );
+      }
+    }
+  });
+
+  it("a token with triggers is not still marked armed", async () => {
+    for (const userId of MOCK_USER_IDS) {
+      setCurrentMockUserId(userId);
+
+      const { tokens } = await getTokens({ pageSize: 1000 });
+
+      for (const token of tokens) {
+        if (token.triggerCount > 0) {
+          expect(token.status, `${token.id} status`).not.toBe("armed");
+        }
+      }
+    }
+  });
+});
