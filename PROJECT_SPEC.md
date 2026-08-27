@@ -227,3 +227,12 @@ along the way, worth knowing for future test files:
 - RTL's automatic `afterEach(cleanup)` only self-registers when it finds a
   global `afterEach`, which requires `test.globals: true`. Without that, add
   `afterEach(cleanup)` explicitly — done once in `vitest.setup.ts` here.
+- **Vitest does not load `.env.local`.** That's a Next.js convention, and Vite
+  only exposes `VITE_`-prefixed vars anyway. Tests that need real config must
+  set `process.env` themselves *before* importing the module under test
+  (module-scope reads happen at import time). Not an issue for normal tests,
+  which stub the auth layer — but it silently turns a "live" check into a
+  config error that looks like a network failure.
+- jsdom has no layout engine, so `document.elementFromPoint` is missing;
+  `input-otp` calls it from a timer, producing an unhandled error *after* the
+  triggering test finishes. Polyfilled to return null in `vitest.setup.ts`.

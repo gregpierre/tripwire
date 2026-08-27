@@ -1,15 +1,13 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Suspense } from "react";
 
+import { ConfirmForm } from "@/components/auth/confirm-form";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// ConfirmForm reads ?email from useSearchParams — see the note in login/page.tsx.
 export default function ConfirmPage() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Confirm your email</CardTitle>
-        <CardDescription>
-          Real Cognito confirmation-code form (input-otp) lands in chunk 7.
-        </CardDescription>
-      </CardHeader>
-      <CardContent />
-    </Card>
+    <Suspense fallback={<Skeleton className="h-[380px] rounded-xl" />}>
+      <ConfirmForm />
+    </Suspense>
   );
 }

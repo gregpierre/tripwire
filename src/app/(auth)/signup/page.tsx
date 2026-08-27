@@ -1,13 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SignupForm } from "@/components/auth/signup-form";
 
 export default function SignupPage() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Sign up</CardTitle>
-        <CardDescription>Real Cognito form lands in chunk 7.</CardDescription>
-      </CardHeader>
-      <CardContent />
-    </Card>
-  );
+  return <SignupForm />;
 }

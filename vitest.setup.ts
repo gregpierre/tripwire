@@ -11,3 +11,15 @@ import { afterEach } from "vitest";
 afterEach(() => {
   cleanup();
 });
+
+// jsdom doesn't implement elementFromPoint, and `input-otp` calls it from a
+// timer to position its fake caret. That throws *after* the test that
+// triggered it has finished, so it surfaces as an unhandled error rather than
+// a failure — which Vitest correctly warns can mask real problems.
+//
+// Returning null is honest here: jsdom has no layout engine, so nothing is
+// genuinely at any coordinate. input-otp treats null as "no element" and
+// skips the caret work.
+if (typeof document !== "undefined" && !document.elementFromPoint) {
+  document.elementFromPoint = () => null;
+}
