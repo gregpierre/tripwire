@@ -159,6 +159,67 @@ when we deploy (chunk 12).
 
 ---
 
+## Verifying the pool without logging in
+
+You can confirm a pool is configured correctly before writing any app code, by
+calling Cognito's public `InitiateAuth` endpoint directly. No credentials
+needed — this is the same unauthenticated API the browser SDK uses.
+
+**Check that `USER_PASSWORD_AUTH` is disabled** (and that the client exists):
+
+```bash
+curl -s -X POST "https://cognito-idp.<REGION>.amazonaws.com/" \
+  -H "Content-Type: application/x-amz-json-1.1" \
+  -H "X-Amz-Target: AWSCognitoIdentityProviderService.InitiateAuth" \
+  -d '{"AuthFlow":"USER_PASSWORD_AUTH","ClientId":"<CLIENT_ID>",
+       "AuthParameters":{"USERNAME":"probe@example.invalid","PASSWORD":"x"}}'
+```
+
+| Response | Meaning |
+|---|---|
+| `InvalidParameterException: USER_PASSWORD_AUTH flow not enabled` | ✅ Correct — client exists, weak flow is off |
+| `ResourceNotFoundException` | ❌ Wrong client ID or region |
+| A challenge or auth result | ❌ The plaintext-password flow is enabled; turn it off |
+
+**Check SRP is enabled and there's no client secret:**
+
+```bash
+SRP_A=$(python3 -c "print('%x' % (2**1023 + 12345))")
+curl -s -X POST "https://cognito-idp.<REGION>.amazonaws.com/" \
+  -H "Content-Type: application/x-amz-json-1.1" \
+  -H "X-Amz-Target: AWSCognitoIdentityProviderService.InitiateAuth" \
+  -d "{\"AuthFlow\":\"USER_SRP_AUTH\",\"ClientId\":\"<CLIENT_ID>\",
+       \"AuthParameters\":{\"USERNAME\":\"probe@example.invalid\",\"SRP_A\":\"$SRP_A\"}}"
+```
+
+| Response | Meaning |
+|---|---|
+| `ChallengeName: PASSWORD_VERIFIER` | ✅ SRP on, no client secret |
+| `...configured with secret but SECRET_HASH was not received` | ❌ Client secret exists — recreate the client without one |
+| `InvalidParameterException: USER_SRP_AUTH flow not enabled` | ❌ Enable the SRP flow |
+
+### A nice thing this reveals
+
+Run that second probe with an email that **doesn't exist** in the pool. A
+correctly configured pool still returns a `PASSWORD_VERIFIER` challenge, with a
+plausible-looking but fabricated `SALT` and `SRP_B`.
+
+That's Cognito's **"prevent user existence errors"** setting doing its job: it
+manufactures a fake challenge so that an unregistered email is
+indistinguishable from a registered one. Without it, an attacker could use the
+login endpoint to enumerate which emails have accounts — useful for targeted
+phishing, and a common real-world finding.
+
+It's on by default for new app clients. The app's error mapping
+(`src/lib/auth/auth-errors.ts`) maps `UserNotFoundException` and
+`NotAuthorizedException` to the identical user-facing string as a second layer,
+so the leak doesn't reappear if that setting is ever changed.
+
+### This pool's verified state
+
+Probed on setup: client ID valid, `USER_PASSWORD_AUTH` disabled, `USER_SRP_AUTH`
+enabled, no client secret, user-existence protection active. ✅
+
 ## Step 4 — Tell me the values
 
 Once the pool exists, paste the pool ID, client ID and region into this chat
