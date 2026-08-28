@@ -1,909 +1,1632 @@
 {
   "usr_demo": [
     {
-      "id": "evt_a10000",
-      "tokenId": "tok_c40d7a",
-      "tokenType": "database-row",
-      "timestamp": "2026-05-31T16:44:12Z",
-      "sourceIp": "91.132.139.84",
-      "geolocation": {
-        "country": "Bulgaria",
-        "countryCode": "BG",
-        "city": "Sofia",
-        "lat": 42.6977,
-        "lng": 23.3219
-      },
-      "userAgent": "psql/16.2",
-      "alertsSent": [
-        "email",
-        "sns"
-      ],
-      "severity": "info"
-    },
-    {
-      "id": "evt_a10001",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-06-05T11:19:52Z",
-      "sourceIp": "176.65.148.12",
-      "geolocation": {
-        "country": "Poland",
-        "countryCode": "PL",
-        "city": "Warsaw",
-        "lat": 52.2297,
-        "lng": 21.0122
-      },
-      "userAgent": "curl/8.9.1",
-      "requestDetails": {
-        "method": "GET",
-        "path": "/v1/admin/export",
-        "headers": {
-          "accept": "*/*"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10002",
-      "tokenId": "tok_2f7c60",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-06-14T09:22:38Z",
-      "sourceIp": "104.28.213.19",
-      "geolocation": {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_4fd1bd9e68b3487c",
+      "ts": 1787797186.300743,
+      "source_ip": "91.153.129.80",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
         "country": "United States",
-        "countryCode": "US",
-        "city": "Dallas",
-        "lat": 32.7767,
-        "lng": -96.797
-      },
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Microsoft Office/16.0 (Word)",
-      "alertsSent": [
-        "email"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10003",
-      "tokenId": "tok_9e18b5",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-06-21T19:41:08Z",
-      "sourceIp": "51.15.43.201",
-      "geolocation": {
-        "country": "United Kingdom",
-        "countryCode": "GB",
-        "city": "London",
-        "lat": 51.5074,
-        "lng": -0.1278
-      },
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a10004",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-06-28T21:05:51Z",
-      "sourceIp": "128.199.242.17",
-      "geolocation": {
-        "country": "Singapore",
-        "countryCode": "SG",
-        "city": "Singapore",
-        "lat": 1.3521,
-        "lng": 103.8198
-      },
-      "userAgent": "Nmap Scripting Engine; https://nmap.org/book/nse.html",
-      "requestDetails": {
-        "method": "GET",
-        "path": "/v1/admin/export",
-        "headers": {
-          "accept": "*/*"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10005",
-      "tokenId": "tok_d3902c",
-      "tokenType": "database-row",
-      "timestamp": "2026-07-02T08:33:15Z",
-      "sourceIp": "91.132.139.84",
-      "geolocation": {
-        "country": "Bulgaria",
-        "countryCode": "BG",
-        "city": "Sofia",
-        "lat": 42.6977,
-        "lng": 23.3219
-      },
-      "userAgent": "psql/16.2",
-      "alertsSent": [
-        "email",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10006",
-      "tokenId": "tok_c40d7a",
-      "tokenType": "database-row",
-      "timestamp": "2026-07-09T13:37:04Z",
-      "sourceIp": "177.54.144.92",
-      "geolocation": {
-        "country": "Brazil",
-        "countryCode": "BR",
-        "city": "Sao Paulo",
-        "lat": -23.5505,
-        "lng": -46.6333
-      },
-      "userAgent": "psql/16.2",
-      "alertsSent": [
-        "email",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10007",
-      "tokenId": "tok_a71f03",
-      "tokenType": "aws-access-key",
-      "timestamp": "2026-07-18T04:55:21Z",
-      "sourceIp": "3.235.101.44",
-      "geolocation": {
-        "country": "United States",
-        "countryCode": "US",
-        "city": "Ashburn",
-        "lat": 39.0438,
-        "lng": -77.4874
-      },
-      "userAgent": "Boto3/1.35.14 Python/3.11.9 Linux/5.15.0",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10008",
-      "tokenId": "tok_a71f03",
-      "tokenType": "aws-access-key",
-      "timestamp": "2026-07-18T04:56:03Z",
-      "sourceIp": "3.235.101.44",
-      "geolocation": {
-        "country": "United States",
-        "countryCode": "US",
-        "city": "Ashburn",
-        "lat": 39.0438,
-        "lng": -77.4874
-      },
-      "userAgent": "aws-cli/2.17.32 Python/3.12.4 Linux/6.8.0 exec-env/CloudShell",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10009",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-07-18T05:02:17Z",
-      "sourceIp": "3.235.101.44",
-      "geolocation": {
-        "country": "United States",
-        "countryCode": "US",
-        "city": "Ashburn",
-        "lat": 39.0438,
-        "lng": -77.4874
-      },
-      "userAgent": "python-requests/2.32.3",
-      "requestDetails": {
-        "method": "GET",
-        "path": "/v1/admin/export",
-        "headers": {
-          "accept": "*/*"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a1000a",
-      "tokenId": "tok_9e18b5",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-07-29T21:37:12Z",
-      "sourceIp": "104.28.213.19",
-      "geolocation": {
-        "country": "United States",
-        "countryCode": "US",
-        "city": "Dallas",
-        "lat": 32.7767,
-        "lng": -96.797
-      },
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Microsoft Office/16.0 (Word)",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a1000b",
-      "tokenId": "tok_d3902c",
-      "tokenType": "database-row",
-      "timestamp": "2026-08-02T07:14:29Z",
-      "sourceIp": "103.21.244.88",
-      "geolocation": {
-        "country": "India",
-        "countryCode": "IN",
-        "city": "Mumbai",
-        "lat": 19.076,
-        "lng": 72.8777
-      },
-      "userAgent": "python-requests/2.32.3",
-      "alertsSent": [
-        "email",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a1000c",
-      "tokenId": "tok_9e18b5",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-08-05T15:30:12Z",
-      "sourceIp": "73.146.28.91",
-      "geolocation": {
-        "country": "United States",
-        "countryCode": "US",
+        "region": "Florida",
         "city": "Orlando",
         "lat": 28.5383,
-        "lng": -81.3792
+        "lon": -81.3792,
+        "asn": "AS7922",
+        "org": "Comcast"
       },
-      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/130.0",
-      "alertsSent": [
-        "email",
-        "slack"
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
       ],
-      "severity": "info"
+      "evidence": {
+        "method": "GET",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "91.153.129.80"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
     },
     {
-      "id": "evt_a1000d",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-05T15:31:44Z",
-      "sourceIp": "73.146.28.91",
-      "geolocation": {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_3d05fc92e093412f",
+      "ts": 1787797121.060026,
+      "source_ip": "73.148.81.134",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
+        "country": "Nigeria",
+        "region": "Lagos",
+        "city": "Lagos",
+        "lat": 6.5244,
+        "lon": 3.3792,
+        "asn": "AS37282",
+        "org": "MainOne"
+      },
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "73.148.81.134"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_b79b6e50977e4cee",
+      "ts": 1787796865.96676,
+      "source_ip": "128.129.8.118",
+      "user_agent": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1",
+      "geo": {
         "country": "United States",
-        "countryCode": "US",
+        "region": "Florida",
         "city": "Orlando",
         "lat": 28.5383,
-        "lng": -81.3792
+        "lon": -81.3792,
+        "asn": "AS7922",
+        "org": "Comcast"
       },
-      "userAgent": "curl/8.9.1",
-      "requestDetails": {
+      "classification": "suspect",
+      "severity": 90,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (aws-cli), not a browser"
+      ],
+      "evidence": {
         "method": "GET",
-        "path": "/v1/admin/export",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
         "headers": {
-          "accept": "*/*"
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "128.129.8.118"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "aws-cli",
+          "raw": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1"
         }
       },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "info"
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
     },
     {
-      "id": "evt_a1000e",
-      "tokenId": "tok_c40d7a",
-      "tokenType": "database-row",
-      "timestamp": "2026-08-08T22:17:36Z",
-      "sourceIp": "41.79.216.55",
-      "geolocation": {
-        "country": "Nigeria",
-        "countryCode": "NG",
-        "city": "Lagos",
-        "lat": 6.5244,
-        "lng": 3.3792
-      },
-      "userAgent": "sqlmap/1.8.9#stable (https://sqlmap.org)",
-      "alertsSent": [
-        "email",
-        "sns"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a1000f",
-      "tokenId": "tok_c40d7a",
-      "tokenType": "database-row",
-      "timestamp": "2026-08-11T13:22:08Z",
-      "sourceIp": "91.132.139.84",
-      "geolocation": {
-        "country": "Bulgaria",
-        "countryCode": "BG",
-        "city": "Sofia",
-        "lat": 42.6977,
-        "lng": 23.3219
-      },
-      "userAgent": "psql/16.2",
-      "alertsSent": [
-        "email",
-        "sns"
-      ],
-      "severity": "info"
-    },
-    {
-      "id": "evt_a10010",
-      "tokenId": "tok_2f7c60",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-08-14T18:50:33Z",
-      "sourceIp": "121.162.55.203",
-      "geolocation": {
-        "country": "South Korea",
-        "countryCode": "KR",
-        "city": "Seoul",
-        "lat": 37.5665,
-        "lng": 126.978
-      },
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-      "alertsSent": [
-        "email"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10011",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-17T10:11:47Z",
-      "sourceIp": "51.15.43.201",
-      "geolocation": {
-        "country": "United Kingdom",
-        "countryCode": "GB",
-        "city": "London",
-        "lat": 51.5074,
-        "lng": -0.1278
-      },
-      "userAgent": "libcurl/8.5.0",
-      "requestDetails": {
-        "method": "GET",
-        "path": "/v1/admin/export",
-        "headers": {
-          "accept": "*/*"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10012",
-      "tokenId": "tok_c40d7a",
-      "tokenType": "database-row",
-      "timestamp": "2026-08-19T08:05:44Z",
-      "sourceIp": "41.79.216.55",
-      "geolocation": {
-        "country": "Nigeria",
-        "countryCode": "NG",
-        "city": "Lagos",
-        "lat": 6.5244,
-        "lng": 3.3792
-      },
-      "userAgent": "python-requests/2.32.3",
-      "alertsSent": [
-        "email",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10013",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-21T14:22:56Z",
-      "sourceIp": "195.201.88.14",
-      "geolocation": {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_ffa06364d2cb4fdd",
+      "ts": 1787796818.901782,
+      "source_ip": "185.205.100.81",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
         "country": "Ukraine",
-        "countryCode": "UA",
+        "region": "Kyiv",
         "city": "Kyiv",
         "lat": 50.4501,
-        "lng": 30.5234
+        "lon": 30.5234,
+        "asn": "AS200000",
+        "org": "Hostpro"
       },
-      "userAgent": "Go-http-client/2.0",
-      "requestDetails": {
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
+      ],
+      "evidence": {
         "method": "GET",
-        "path": "/v1/admin/export",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
         "headers": {
-          "accept": "*/*"
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "185.205.100.81"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
         }
       },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "warning"
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
     },
     {
-      "id": "evt_a10014",
-      "tokenId": "tok_2f7c60",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-08-22T05:48:29Z",
-      "sourceIp": "103.21.244.88",
-      "geolocation": {
-        "country": "India",
-        "countryCode": "IN",
-        "city": "Mumbai",
-        "lat": 19.076,
-        "lng": 72.8777
-      },
-      "userAgent": "python-requests/2.32.3",
-      "alertsSent": [
-        "email"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10015",
-      "tokenId": "tok_a71f03",
-      "tokenType": "aws-access-key",
-      "timestamp": "2026-08-24T02:14:07Z",
-      "sourceIp": "45.155.205.233",
-      "geolocation": {
-        "country": "Netherlands",
-        "countryCode": "NL",
-        "city": "Amsterdam",
-        "lat": 52.3676,
-        "lng": 4.9041
-      },
-      "userAgent": "aws-cli/2.17.32 Python/3.12.4 Linux/6.8.0 exec-env/CloudShell",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10016",
-      "tokenId": "tok_a71f03",
-      "tokenType": "aws-access-key",
-      "timestamp": "2026-08-24T02:14:52Z",
-      "sourceIp": "45.155.205.233",
-      "geolocation": {
-        "country": "Netherlands",
-        "countryCode": "NL",
-        "city": "Amsterdam",
-        "lat": 52.3676,
-        "lng": 4.9041
-      },
-      "userAgent": "python-requests/2.32.3",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10017",
-      "tokenId": "tok_a71f03",
-      "tokenType": "aws-access-key",
-      "timestamp": "2026-08-24T02:15:31Z",
-      "sourceIp": "45.155.205.233",
-      "geolocation": {
-        "country": "Netherlands",
-        "countryCode": "NL",
-        "city": "Amsterdam",
-        "lat": 52.3676,
-        "lng": 4.9041
-      },
-      "userAgent": "python-requests/2.32.3",
-      "alertsSent": [
-        "email"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10018",
-      "tokenId": "tok_a71f03",
-      "tokenType": "aws-access-key",
-      "timestamp": "2026-08-24T02:16:08Z",
-      "sourceIp": "45.155.205.233",
-      "geolocation": {
-        "country": "Netherlands",
-        "countryCode": "NL",
-        "city": "Amsterdam",
-        "lat": 52.3676,
-        "lng": 4.9041
-      },
-      "userAgent": "Boto3/1.35.14 Python/3.11.9 Linux/5.15.0",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a10019",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-24T02:18:44Z",
-      "sourceIp": "45.155.205.233",
-      "geolocation": {
-        "country": "Netherlands",
-        "countryCode": "NL",
-        "city": "Amsterdam",
-        "lat": 52.3676,
-        "lng": 4.9041
-      },
-      "userAgent": "curl/8.9.1",
-      "requestDetails": {
-        "method": "GET",
-        "path": "/v1/admin/export",
-        "headers": {
-          "accept": "*/*"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a1001a",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-24T02:19:02Z",
-      "sourceIp": "45.155.205.233",
-      "geolocation": {
-        "country": "Netherlands",
-        "countryCode": "NL",
-        "city": "Amsterdam",
-        "lat": 52.3676,
-        "lng": 4.9041
-      },
-      "userAgent": "curl/8.9.1",
-      "requestDetails": {
-        "method": "GET",
-        "path": "/v1/admin/export?limit=100",
-        "headers": {
-          "accept": "*/*"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_a1001b",
-      "tokenId": "tok_d3902c",
-      "tokenType": "database-row",
-      "timestamp": "2026-08-25T11:07:19Z",
-      "sourceIp": "195.201.88.14",
-      "geolocation": {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_3c422a070f3b4bd1",
+      "ts": 1787796747.173543,
+      "source_ip": "104.173.192.237",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
         "country": "Ukraine",
-        "countryCode": "UA",
+        "region": "Kyiv",
         "city": "Kyiv",
         "lat": 50.4501,
-        "lng": 30.5234
+        "lon": 30.5234,
+        "asn": "AS200000",
+        "org": "Hostpro"
       },
-      "userAgent": "sqlmap/1.8.9#stable (https://sqlmap.org)",
-      "alertsSent": [
-        "email",
-        "sns"
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
       ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a1001c",
-      "tokenId": "tok_a71f03",
-      "tokenType": "aws-access-key",
-      "timestamp": "2026-08-26T19:41:33Z",
-      "sourceIp": "185.220.101.47",
-      "geolocation": {
-        "country": "Germany",
-        "countryCode": "DE",
-        "city": "Frankfurt",
-        "lat": 50.1109,
-        "lng": 8.6821
-      },
-      "userAgent": "Boto3/1.35.14 Python/3.11.9 Linux/5.15.0",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a1001d",
-      "tokenId": "tok_a71f03",
-      "tokenType": "aws-access-key",
-      "timestamp": "2026-08-26T19:42:10Z",
-      "sourceIp": "185.220.101.47",
-      "geolocation": {
-        "country": "Germany",
-        "countryCode": "DE",
-        "city": "Frankfurt",
-        "lat": 50.1109,
-        "lng": 8.6821
-      },
-      "userAgent": "aws-cli/2.17.32 Python/3.12.4 Linux/6.8.0 exec-env/CloudShell",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a1001e",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-26T19:44:02Z",
-      "sourceIp": "185.220.101.47",
-      "geolocation": {
-        "country": "Germany",
-        "countryCode": "DE",
-        "city": "Frankfurt",
-        "lat": 50.1109,
-        "lng": 8.6821
-      },
-      "userAgent": "curl/8.9.1",
-      "requestDetails": {
+      "evidence": {
         "method": "GET",
-        "path": "/v1/admin/export",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
         "headers": {
-          "accept": "*/*"
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "104.173.192.237"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
         }
       },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "critical"
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
     },
     {
-      "id": "evt_a1001f",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-26T19:44:19Z",
-      "sourceIp": "185.220.101.47",
-      "geolocation": {
-        "country": "Germany",
-        "countryCode": "DE",
-        "city": "Frankfurt",
-        "lat": 50.1109,
-        "lng": 8.6821
-      },
-      "userAgent": "curl/8.9.1",
-      "requestDetails": {
-        "method": "GET",
-        "path": "/v1/admin/export?format=json&limit=10000",
-        "headers": {
-          "accept": "*/*"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a10020",
-      "tokenId": "tok_c40d7a",
-      "tokenType": "database-row",
-      "timestamp": "2026-08-26T19:51:07Z",
-      "sourceIp": "185.220.101.47",
-      "geolocation": {
-        "country": "Germany",
-        "countryCode": "DE",
-        "city": "Frankfurt",
-        "lat": 50.1109,
-        "lng": 8.6821
-      },
-      "userAgent": "psql/16.2",
-      "alertsSent": [
-        "email",
-        "sns"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a10021",
-      "tokenId": "tok_9e18b5",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-08-26T20:03:22Z",
-      "sourceIp": "185.220.101.47",
-      "geolocation": {
-        "country": "Germany",
-        "countryCode": "DE",
-        "city": "Frankfurt",
-        "lat": 50.1109,
-        "lng": 8.6821
-      },
-      "userAgent": "curl/8.9.1",
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_a10022",
-      "tokenId": "tok_84a3de",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-27T03:12:40Z",
-      "sourceIp": "185.220.101.47",
-      "geolocation": {
-        "country": "Germany",
-        "countryCode": "DE",
-        "city": "Frankfurt",
-        "lat": 50.1109,
-        "lng": 8.6821
-      },
-      "userAgent": "curl/8.9.1",
-      "requestDetails": {
-        "method": "GET",
-        "path": "/v1/admin/export?format=json",
-        "headers": {
-          "accept": "*/*"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack",
-        "sns"
-      ],
-      "severity": "critical"
-    }
-  ],
-  "usr_second": [
-    {
-      "id": "evt_b20000",
-      "tokenId": "tok_bb2f48",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-02T10:15:30Z",
-      "sourceIp": "176.65.148.12",
-      "geolocation": {
-        "country": "Poland",
-        "countryCode": "PL",
-        "city": "Warsaw",
-        "lat": 52.2297,
-        "lng": 21.0122
-      },
-      "userAgent": "Go-http-client/2.0",
-      "requestDetails": {
-        "method": "POST",
-        "path": "/api/v2/invoices/bulk",
-        "headers": {
-          "content-type": "application/json"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_b20001",
-      "tokenId": "tok_bb2f48",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-13T16:42:11Z",
-      "sourceIp": "128.199.242.17",
-      "geolocation": {
-        "country": "Singapore",
-        "countryCode": "SG",
-        "city": "Singapore",
-        "lat": 1.3521,
-        "lng": 103.8198
-      },
-      "userAgent": "curl/8.9.1",
-      "requestDetails": {
-        "method": "POST",
-        "path": "/api/v2/invoices/bulk",
-        "headers": {
-          "content-type": "application/json"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "warning"
-    },
-    {
-      "id": "evt_b20002",
-      "tokenId": "tok_403ea7",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-08-18T14:05:37Z",
-      "sourceIp": "121.162.55.203",
-      "geolocation": {
-        "country": "South Korea",
-        "countryCode": "KR",
-        "city": "Seoul",
-        "lat": 37.5665,
-        "lng": 126.978
-      },
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-      "alertsSent": [
-        "email"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_b20003",
-      "tokenId": "tok_bb2f48",
-      "tokenType": "api-endpoint",
-      "timestamp": "2026-08-20T09:28:55Z",
-      "sourceIp": "177.54.144.92",
-      "geolocation": {
-        "country": "Brazil",
-        "countryCode": "BR",
-        "city": "Sao Paulo",
-        "lat": -23.5505,
-        "lng": -46.6333
-      },
-      "userAgent": "python-requests/2.32.3",
-      "requestDetails": {
-        "method": "POST",
-        "path": "/api/v2/invoices/bulk",
-        "headers": {
-          "content-type": "application/json"
-        }
-      },
-      "alertsSent": [
-        "email",
-        "slack"
-      ],
-      "severity": "critical"
-    },
-    {
-      "id": "evt_b20004",
-      "tokenId": "tok_403ea7",
-      "tokenType": "decoy-file",
-      "timestamp": "2026-08-23T11:52:04Z",
-      "sourceIp": "104.28.213.19",
-      "geolocation": {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_558c5527823c4cd0",
+      "ts": 1787796596.728031,
+      "source_ip": "45.95.27.243",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
         "country": "United States",
-        "countryCode": "US",
+        "region": "Texas",
         "city": "Dallas",
         "lat": 32.7767,
-        "lng": -96.797
+        "lon": -96.797,
+        "asn": "AS7018",
+        "org": "AT&T"
       },
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Microsoft Office/16.0 (Excel)",
-      "alertsSent": [
-        "email"
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
       ],
-      "severity": "critical"
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "45.95.27.243"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_d11250390448416b",
+      "ts": 1787185472.476415,
+      "source_ip": "128.171.232.254",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15",
+      "geo": {
+        "country": "United States",
+        "region": "Texas",
+        "city": "Dallas",
+        "lat": 32.7767,
+        "lon": -96.797,
+        "asn": "AS7018",
+        "org": "AT&T"
+      },
+      "classification": "suspect",
+      "severity": 60,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "128.171.232.254"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "safari",
+          "raw": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_84580caf36cd4a71",
+      "ts": 1786982561.283894,
+      "source_ip": "104.69.244.106",
+      "user_agent": "sqlmap/1.8.9#stable (https://sqlmap.org)",
+      "geo": {
+        "country": "Germany",
+        "region": "Hesse",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lon": 8.6821,
+        "asn": "AS9009",
+        "org": "M247 Europe SRL"
+      },
+      "classification": "scanner",
+      "severity": 25,
+      "reasons": [
+        "Mass scanner / offensive tool \u2014 untargeted internet background noise"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "104.69.244.106"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "sqlmap/1.8.9#stable (https://sqlmap.org)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified scanner (severity 25 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_d459173499f644fc",
+      "ts": 1786944228.109911,
+      "source_ip": "41.184.187.37",
+      "user_agent": "sqlmap/1.8.9#stable (https://sqlmap.org)",
+      "geo": {
+        "country": "Nigeria",
+        "region": "Lagos",
+        "city": "Lagos",
+        "lat": 6.5244,
+        "lon": 3.3792,
+        "asn": "AS37282",
+        "org": "MainOne"
+      },
+      "classification": "scanner",
+      "severity": 25,
+      "reasons": [
+        "Mass scanner / offensive tool \u2014 untargeted internet background noise"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "41.184.187.37"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "sqlmap/1.8.9#stable (https://sqlmap.org)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified scanner (severity 25 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_62029296276c404d",
+      "ts": 1786824627.232835,
+      "source_ip": "185.146.94.166",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/121.0",
+      "geo": {
+        "country": "Netherlands",
+        "region": "North Holland",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lon": 4.9041,
+        "asn": "AS60781",
+        "org": "LeaseWeb"
+      },
+      "classification": "suspect",
+      "severity": 60,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "185.146.94.166"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "firefox",
+          "raw": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/121.0"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_ed6c8961625f4b04",
+      "ts": 1786813446.14547,
+      "source_ip": "128.94.196.209",
+      "user_agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "geo": {
+        "country": "Germany",
+        "region": "Hesse",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lon": 8.6821,
+        "asn": "AS9009",
+        "org": "M247 Europe SRL"
+      },
+      "classification": "crawler",
+      "severity": 15,
+      "reasons": [
+        "Googlebot \u2014 the token URL is reachable from something a crawler indexed"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "128.94.196.209"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "browser",
+          "raw": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified crawler (severity 15 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_0287eadcdca64781",
+      "ts": 1786635088.524162,
+      "source_ip": "91.133.17.134",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
+        "country": "United States",
+        "region": "Texas",
+        "city": "Dallas",
+        "lat": 32.7767,
+        "lon": -96.797,
+        "asn": "AS7018",
+        "org": "AT&T"
+      },
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "91.133.17.134"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_9a88ca18268c4cf9",
+      "ts": 1786592844.818179,
+      "source_ip": "45.187.62.74",
+      "user_agent": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1",
+      "geo": {
+        "country": "United States",
+        "region": "Florida",
+        "city": "Orlando",
+        "lat": 28.5383,
+        "lon": -81.3792,
+        "asn": "AS7922",
+        "org": "Comcast"
+      },
+      "classification": "suspect",
+      "severity": 90,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (aws-cli), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "45.187.62.74"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "aws-cli",
+          "raw": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_ed0dabb1ced94b54",
+      "ts": 1786272801.82462,
+      "source_ip": "41.244.86.156",
+      "user_agent": "python-requests/2.32.3",
+      "geo": {
+        "country": "Netherlands",
+        "region": "North Holland",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lon": 4.9041,
+        "asn": "AS60781",
+        "org": "LeaseWeb"
+      },
+      "classification": "suspect",
+      "severity": 85,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (python-http), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "41.244.86.156"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "python-http",
+          "raw": "python-requests/2.32.3"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_096d5f55bb1c4d51",
+      "ts": 1786250501.387617,
+      "source_ip": "195.196.179.171",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
+        "country": "Singapore",
+        "region": null,
+        "city": "Singapore",
+        "lat": 1.3521,
+        "lon": 103.8198,
+        "asn": "AS14061",
+        "org": "DigitalOcean"
+      },
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "195.196.179.171"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_5fb51eaceb1d4a37",
+      "ts": 1786230252.630093,
+      "source_ip": "104.119.17.15",
+      "user_agent": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1",
+      "geo": {
+        "country": "Netherlands",
+        "region": "North Holland",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lon": 4.9041,
+        "asn": "AS60781",
+        "org": "LeaseWeb"
+      },
+      "classification": "suspect",
+      "severity": 90,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (aws-cli), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "104.119.17.15"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "aws-cli",
+          "raw": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_e0199169bd0e43ee",
+      "ts": 1786092876.464593,
+      "source_ip": "73.33.189.209",
+      "user_agent": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1",
+      "geo": {
+        "country": "Germany",
+        "region": "Hesse",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lon": 8.6821,
+        "asn": "AS9009",
+        "org": "M247 Europe SRL"
+      },
+      "classification": "suspect",
+      "severity": 75,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "Fetched by tooling (aws-cli), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "73.33.189.209"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "aws-cli",
+          "raw": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_b820109922f04106",
+      "ts": 1785770052.198077,
+      "source_ip": "73.248.93.162",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15",
+      "geo": {
+        "country": "Ukraine",
+        "region": "Kyiv",
+        "city": "Kyiv",
+        "lat": 50.4501,
+        "lon": 30.5234,
+        "asn": "AS200000",
+        "org": "Hostpro"
+      },
+      "classification": "suspect",
+      "severity": 60,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "73.248.93.162"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "safari",
+          "raw": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_994a0f30c54a4a42",
+      "ts": 1785696898.073085,
+      "source_ip": "195.54.148.216",
+      "user_agent": "sqlmap/1.8.9#stable (https://sqlmap.org)",
+      "geo": {
+        "country": "Nigeria",
+        "region": "Lagos",
+        "city": "Lagos",
+        "lat": 6.5244,
+        "lon": 3.3792,
+        "asn": "AS37282",
+        "org": "MainOne"
+      },
+      "classification": "scanner",
+      "severity": 25,
+      "reasons": [
+        "Mass scanner / offensive tool \u2014 untargeted internet background noise"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "195.54.148.216"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "sqlmap/1.8.9#stable (https://sqlmap.org)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified scanner (severity 25 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_17d0cda076fe4954",
+      "ts": 1785599817.426575,
+      "source_ip": "195.71.40.180",
+      "user_agent": "python-requests/2.32.3",
+      "geo": {
+        "country": "Germany",
+        "region": "Hesse",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lon": 8.6821,
+        "asn": "AS9009",
+        "org": "M247 Europe SRL"
+      },
+      "classification": "suspect",
+      "severity": 85,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (python-http), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "195.71.40.180"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "python-http",
+          "raw": "python-requests/2.32.3"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_5b252f523e6a4ff2",
+      "ts": 1785554575.255569,
+      "source_ip": "128.50.209.207",
+      "user_agent": "curl/8.9.1",
+      "geo": {
+        "country": "Ukraine",
+        "region": "Kyiv",
+        "city": "Kyiv",
+        "lat": 50.4501,
+        "lon": 30.5234,
+        "asn": "AS200000",
+        "org": "Hostpro"
+      },
+      "classification": "suspect",
+      "severity": 70,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "Fetched by tooling (curl), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "128.50.209.207"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "curl",
+          "raw": "curl/8.9.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_c356ebca4750445b",
+      "ts": 1785468132.81013,
+      "source_ip": "185.35.118.53",
+      "user_agent": "python-requests/2.32.3",
+      "geo": {
+        "country": "Netherlands",
+        "region": "North Holland",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lon": 4.9041,
+        "asn": "AS60781",
+        "org": "LeaseWeb"
+      },
+      "classification": "suspect",
+      "severity": 85,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (python-http), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "185.35.118.53"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "python-http",
+          "raw": "python-requests/2.32.3"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_9353cc2f239543b7",
+      "ts": 1785307026.860607,
+      "source_ip": "91.213.118.143",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15",
+      "geo": {
+        "country": "Bulgaria",
+        "region": "Sofia-grad",
+        "city": "Sofia",
+        "lat": 42.6977,
+        "lon": 23.3219,
+        "asn": "AS8866",
+        "org": "Vivacom"
+      },
+      "classification": "suspect",
+      "severity": 75,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "91.213.118.143"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "safari",
+          "raw": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_dd975170d1a24712",
+      "ts": 1785112625.481346,
+      "source_ip": "195.34.18.121",
+      "user_agent": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1",
+      "geo": {
+        "country": "Netherlands",
+        "region": "North Holland",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lon": 4.9041,
+        "asn": "AS60781",
+        "org": "LeaseWeb"
+      },
+      "classification": "suspect",
+      "severity": 75,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "Fetched by tooling (aws-cli), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "195.34.18.121"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "aws-cli",
+          "raw": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_0049bc81240b4e24",
+      "ts": 1785041193.553344,
+      "source_ip": "41.15.169.78",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15",
+      "geo": {
+        "country": "Germany",
+        "region": "Hesse",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lon": 8.6821,
+        "asn": "AS9009",
+        "org": "M247 Europe SRL"
+      },
+      "classification": "suspect",
+      "severity": 60,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "41.15.169.78"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "safari",
+          "raw": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_414bbd7a3c414255",
+      "ts": 1785037726.823531,
+      "source_ip": "41.15.168.38",
+      "user_agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "geo": {
+        "country": "United States",
+        "region": "Florida",
+        "city": "Orlando",
+        "lat": 28.5383,
+        "lon": -81.3792,
+        "asn": "AS7922",
+        "org": "Comcast"
+      },
+      "classification": "crawler",
+      "severity": 15,
+      "reasons": [
+        "Googlebot \u2014 the token URL is reachable from something a crawler indexed"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "41.15.168.38"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "browser",
+          "raw": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified crawler (severity 15 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_0f69cb82fa2e4b1a",
+      "ts": 1784653657.278455,
+      "source_ip": "73.239.242.203",
+      "user_agent": "curl/8.9.1",
+      "geo": {
+        "country": "Germany",
+        "region": "Hesse",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lon": 8.6821,
+        "asn": "AS9009",
+        "org": "M247 Europe SRL"
+      },
+      "classification": "suspect",
+      "severity": 85,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (curl), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "73.239.242.203"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "curl",
+          "raw": "curl/8.9.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_29ca5b80038c4bdb",
+      "ts": 1784563094.386015,
+      "source_ip": "73.176.16.184",
+      "user_agent": "sqlmap/1.8.9#stable (https://sqlmap.org)",
+      "geo": {
+        "country": "Germany",
+        "region": "Hesse",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lon": 8.6821,
+        "asn": "AS9009",
+        "org": "M247 Europe SRL"
+      },
+      "classification": "scanner",
+      "severity": 25,
+      "reasons": [
+        "Mass scanner / offensive tool \u2014 untargeted internet background noise"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "73.176.16.184"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "sqlmap/1.8.9#stable (https://sqlmap.org)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified scanner (severity 25 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_da7ee1da90e94d96",
+      "ts": 1784455758.547548,
+      "source_ip": "128.193.36.197",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
+        "country": "Bulgaria",
+        "region": "Sofia-grad",
+        "city": "Sofia",
+        "lat": 42.6977,
+        "lon": 23.3219,
+        "asn": "AS8866",
+        "org": "Vivacom"
+      },
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "128.193.36.197"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_5dfde1b6df5543e6",
+      "ts": 1784379168.016053,
+      "source_ip": "91.213.147.215",
+      "user_agent": "curl/8.9.1",
+      "geo": {
+        "country": "Bulgaria",
+        "region": "Sofia-grad",
+        "city": "Sofia",
+        "lat": 42.6977,
+        "lon": 23.3219,
+        "asn": "AS8866",
+        "org": "Vivacom"
+      },
+      "classification": "suspect",
+      "severity": 85,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (curl), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "91.213.147.215"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "curl",
+          "raw": "curl/8.9.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_c9e7ae6466f54760",
+      "ts": 1783384460.184003,
+      "source_ip": "185.6.13.225",
+      "user_agent": "python-requests/2.32.3",
+      "geo": {
+        "country": "Ukraine",
+        "region": "Kyiv",
+        "city": "Kyiv",
+        "lat": 50.4501,
+        "lon": 30.5234,
+        "asn": "AS200000",
+        "org": "Hostpro"
+      },
+      "classification": "suspect",
+      "severity": 70,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "Fetched by tooling (python-http), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "185.6.13.225"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "python-http",
+          "raw": "python-requests/2.32.3"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_d8db321519da495e",
+      "ts": 1783332119.081602,
+      "source_ip": "41.158.192.8",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
+        "country": "Netherlands",
+        "region": "North Holland",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lon": 4.9041,
+        "asn": "AS60781",
+        "org": "LeaseWeb"
+      },
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "41.158.192.8"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_a926ce197a9e4864",
+      "ts": 1782376900.810746,
+      "source_ip": "45.6.201.161",
+      "user_agent": "python-requests/2.32.3",
+      "geo": {
+        "country": "Netherlands",
+        "region": "North Holland",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lon": 4.9041,
+        "asn": "AS60781",
+        "org": "LeaseWeb"
+      },
+      "classification": "suspect",
+      "severity": 70,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "Fetched by tooling (python-http), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "45.6.201.161"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "python-http",
+          "raw": "python-requests/2.32.3"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_f081fe4f45cc4f13",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_36908c1c02ca48f9",
+      "ts": 1782117481.662296,
+      "source_ip": "128.63.176.65",
+      "user_agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "geo": {
+        "country": "Germany",
+        "region": "Hesse",
+        "city": "Frankfurt",
+        "lat": 50.1109,
+        "lon": 8.6821,
+        "asn": "AS9009",
+        "org": "M247 Europe SRL"
+      },
+      "classification": "crawler",
+      "severity": 15,
+      "reasons": [
+        "Googlebot \u2014 the token URL is reachable from something a crawler indexed"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/hisrmwnd7c0vtbuk2cinr863/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "128.63.176.65"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "browser",
+          "raw": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified crawler (severity 15 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_701c55ae1eff40ae",
+      "ts": 1782095234.688719,
+      "source_ip": "91.211.145.175",
+      "user_agent": "curl/8.9.1",
+      "geo": {
+        "country": "United States",
+        "region": "Florida",
+        "city": "Orlando",
+        "lat": 28.5383,
+        "lon": -81.3792,
+        "asn": "AS7922",
+        "org": "Comcast"
+      },
+      "classification": "suspect",
+      "severity": 85,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (curl), not a browser"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "91.211.145.175"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "curl",
+          "raw": "curl/8.9.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_2b0a5568491a4b0d",
+      "ts": 1782076698.410394,
+      "source_ip": "195.96.146.31",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15",
+      "geo": {
+        "country": "Nigeria",
+        "region": "Lagos",
+        "city": "Lagos",
+        "lat": 6.5244,
+        "lon": 3.3792,
+        "asn": "AS37282",
+        "org": "MainOne"
+      },
+      "classification": "suspect",
+      "severity": 60,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "195.96.146.31"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "safari",
+          "raw": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_b006ec1361ed4f24",
+      "token_type": "api_key",
+      "vector": "http",
+      "event_id": "evt_a38f4fda5831475b",
+      "ts": 1781827288.425436,
+      "source_ip": "185.198.207.231",
+      "user_agent": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1",
+      "geo": {
+        "country": "Netherlands",
+        "region": "North Holland",
+        "city": "Amsterdam",
+        "lat": 52.3676,
+        "lon": 4.9041,
+        "asn": "AS60781",
+        "org": "LeaseWeb"
+      },
+      "classification": "suspect",
+      "severity": 100,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "api_key token \u2014 using it requires a deliberate act, not a stray click",
+        "Fetched by tooling (aws-cli), not a browser",
+        "First time this token has ever fired"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/sk-live-EUTFMPGR-DECOY57/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "185.198.207.231"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "tool",
+          "client": "aws-cli",
+          "raw": "aws-cli/2.15.30 Python/3.11.6 Linux/6.1"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_60185f5737204147",
+      "token_type": "canary_url",
+      "vector": "http",
+      "event_id": "evt_48d455cf42ed4b54",
+      "ts": 1781695470.708335,
+      "source_ip": "91.71.239.118",
+      "user_agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+      "geo": {
+        "country": "United States",
+        "region": "Texas",
+        "city": "Dallas",
+        "lat": 32.7767,
+        "lon": -96.797,
+        "asn": "AS7018",
+        "org": "AT&T"
+      },
+      "classification": "link_preview",
+      "severity": 10,
+      "reasons": [
+        "Slack link unfurl \u2014 the URL was pasted somewhere that unfurls links, not opened by a person"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/gj6ulqbe5mjaxkryolzs1hfs/vpn",
+        "query": {},
+        "headers": {
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "91.71.239.118"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "unknown",
+          "client": null,
+          "raw": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "classified link_preview (severity 10 < threshold 40)"
+    },
+    {
+      "owner_id": "dev-owner",
+      "token_id": "tkn_d298fefb2b7e4688",
+      "token_type": "decoy_file",
+      "vector": "http",
+      "event_id": "evt_c09145d3985d465d",
+      "ts": 1780838692.352051,
+      "source_ip": "185.220.101.47",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/121.0",
+      "geo": {
+        "country": "Singapore",
+        "region": null,
+        "city": "Singapore",
+        "lat": 1.3521,
+        "lon": 103.8198,
+        "asn": "AS14061",
+        "org": "DigitalOcean"
+      },
+      "classification": "suspect",
+      "severity": 70,
+      "reasons": [
+        "Unattributed request \u2014 no known crawler, preview bot or scanner signature",
+        "First time this token has ever fired"
+      ],
+      "evidence": {
+        "method": "GET",
+        "path": "/t/zhw3sbjw6lcbxpl1bd2nk486/vpn",
+        "query": {},
+        "headers": {
+          "accept": "*/*",
+          "host": "127.0.0.1:8000",
+          "x-forwarded-for": "185.220.101.47"
+        },
+        "http_version": "1.1",
+        "client": {
+          "kind": "browser",
+          "client": "firefox",
+          "raw": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/121.0"
+        }
+      },
+      "alerted": false,
+      "suppression_reason": "no alert channels configured for this owner"
     }
   ]
 }

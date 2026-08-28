@@ -1,274 +1,325 @@
 /**
- * TripWire mock API contract.
+ * TripWire API contract — mirrors the backend in `backend/` exactly.
  *
- * This file is the single source of truth for the shape of data moving between
- * the UI and the (currently mocked) backend. Person A's real AWS backend must
- * satisfy these same shapes — when it exists, only the *internals* of
- * `lib/api/tokens.ts` and `lib/api/events.ts` change (local JSON -> fetch).
- * Nothing in this file, and nothing in any component, should need to change.
+ * Authoritative source: `backend/docs/API.md`, and the live shapes captured
+ * from a running instance. Field names here are the backend's VERBATIM,
+ * including `snake_case` and `geo.lon` (not `lng`). That is deliberate: it
+ * makes the real HTTP client a pure passthrough with no rename layer, and a
+ * rename layer is precisely where field-mapping bugs live. The cost is
+ * non-idiomatic TypeScript; the benefit is that what you read here is what
+ * the server actually sends.
  *
- * Prose version with example payloads: docs/architecture/mock-api-contract.md
+ * Two clients satisfy this contract — `lib/api/http-client.ts` (real) and
+ * `lib/mocks/*` (seeded fixtures). Which one is used is decided in
+ * `lib/api/config.ts` by whether NEXT_PUBLIC_API_BASE_URL is set.
  */
 
 // ---------------------------------------------------------------------------
-// Literal unions
+// Enumerations
 // ---------------------------------------------------------------------------
-
-/** The four honeytoken types TripWire can generate and plant. */
-export type TokenType =
-  | "aws-access-key"
-  | "database-row"
-  | "decoy-file"
-  | "api-endpoint";
 
 /**
- * `armed`     — planted and watching; the normal healthy state.
- * `triggered` — has been touched at least once; something interacted with it.
- * `disabled`  — deliberately switched off by the user (e.g. during their own
- *               testing, so their own traffic doesn't generate noise).
+ * The nine token types the backend can generate.
+ *
+ * Do NOT hardcode a display list from this union — the wizard is driven by
+ * `GET /api/token-types`, which exists specifically so the wizard and the
+ * generator cannot drift apart. This type is for narrowing, not for menus.
  */
+export type TokenType =
+  | "aws_keys"
+  | "api_key"
+  | "canary_url"
+  | "web_bug"
+  | "decoy_file"
+  | "db_row"
+  | "honey_email"
+  | "dns_token"
+  | "fake_endpoint";
+
 export type TokenStatus = "armed" | "triggered" | "disabled";
 
-/** Where an alert is delivered when a token fires. */
-export type AlertChannel = "email" | "sns" | "slack";
-
-/** How urgently a single trigger event should be treated. */
-export type EventSeverity = "info" | "warning" | "critical";
-
-// ---------------------------------------------------------------------------
-// Token
-// ---------------------------------------------------------------------------
+/** How the trigger reached us. */
+export type Vector = "http" | "cloudtrail" | "dns" | "email";
 
 /**
- * Type-specific configuration, discriminated on `type` so TypeScript can narrow
- * `metadata` once you've checked `token.type`.
- */
-export type TokenMetadata =
-  | AwsKeyMetadata
-  | DbRowMetadata
-  | DecoyFileMetadata
-  | ApiEndpointMetadata;
-
-/**
- * How an AWS key honeytoken is implemented. These detect different things —
- * see docs/token-types/aws-access-key.md.
+ * What the backend decided the trigger actually was.
  *
- * `simulated` — a fabricated, inert string. No AWS resources exist. Detects
- *   file ACCESS only (via the decoy file it's planted in); it cannot detect an
- *   attacker who copies the key and tries it later.
- * `live` — a real IAM user with a deny-all permissions boundary. Detects
- *   actual CREDENTIAL USE, because CloudTrail logs the denied API call.
+ * Only `suspect` and `scanner` deserve prominence. The rest are noise the
+ * system caught on purpose — and per the API docs they should be
+ * de-emphasised, never hidden: being able to see "we suppressed 40 Slack
+ * unfurls" is what makes the tool trustworthy.
  */
-export type AwsKeyMode = "simulated" | "live";
+export type Classification =
+  | "suspect"
+  | "scanner"
+  | "crawler"
+  | "link_preview"
+  | "self_test";
 
-export interface AwsKeyMetadata {
-  type: "aws-access-key";
-  mode: AwsKeyMode;
+export type ChannelType = "slack" | "webhook" | "email" | "sms";
+
+// ---------------------------------------------------------------------------
+// Core objects
+// ---------------------------------------------------------------------------
+
+/**
+ * IP geolocation. Every field is independently nullable, and the whole object
+ * is all-nulls when TRIPWIRE_GEOIP_PROVIDER=none or the source is a private
+ * address. The API docs say plainly: design the map for that case.
+ */
+export interface Geo {
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  lat: number | null;
+  lon: number | null;
+  asn: string | null;
+  org: string | null;
+}
+
+/**
+ * The generated bait. Shape varies by token type — see the table in
+ * `backend/docs/API.md`.
+ *
+ * Typed as all-optional rather than a discriminated union on purpose: the
+ * discriminant lives on `Token.type`, not in here, and the backend is free to
+ * add keys. Artifacts are display-only, so a permissive type that forces
+ * presence checks at the point of use is safer than a strict one that would
+ * need updating every time the backend grows a field.
+ */
+export interface TokenArtifacts {
+  /** One sentence on where to plant it. Present for every type. Show it. */
+  deploy_hint?: string;
+
+  // aws_keys
+  aws_access_key_id?: string;
+  aws_secret_access_key?: string;
+  credentials_file?: string;
   /**
-   * The access key id.
-   *
-   * In `simulated` mode this is deliberately NOT a valid AWS format: it must
-   * look AWS-shaped to a human attacker but must not match `AKIA` + exactly 16
-   * uppercase alphanumerics, because a pattern-valid fake key committed to a
-   * public repo can trip GitHub secret scanning and AWS's automated
-   * leaked-credential quarantine.
-   *
-   * In `live` mode it is a genuine AWS key and therefore *does* match that
-   * pattern — necessarily so. Live keys must never be committed anywhere
-   * public, for exactly the reason above.
+   * `"simulated"` means the key looks real but AWS has never heard of it and
+   * IT WILL NEVER FIRE. The UI must say so — a token that silently cannot
+   * work is worse than no token.
    */
-  accessKeyId: string;
-  region: string;
-  /** Human note on where this was planted, e.g. "~/.aws/credentials on jump-box-03". */
-  placementHint: string;
-}
+  mode?: "simulated" | "live";
 
-export interface DbRowMetadata {
-  type: "database-row";
-  tableName: string;
-  /** A preview of the fake row as planted, for display on the token detail page. */
-  fakeRecordPreview: Record<string, string>;
-  placementHint: string;
-}
+  // api_key
+  api_key?: string;
+  api_base_url?: string;
+  example?: string;
 
-export interface DecoyFileMetadata {
-  type: "decoy-file";
-  fileName: string;
-  fileSizeBytes: number;
-  /**
-   * Where the decoy file can be re-downloaded from later (e.g. a presigned
-   * S3 URL from Person A's real backend).
-   *
-   * Optional and absent in mock mode: the mock layer runs client-side (it
-   * has to, since it's the same code that becomes real `fetch` calls later),
-   * so it has no server-side file storage to link to. In mock mode, download
-   * only happens once, immediately, from `DeployTokenResponse.snippet` in the
-   * wizard's result step — see docs/architecture/mock-api-contract.md.
-   */
-  downloadUrl?: string;
-  placementHint: string;
-}
+  // canary_url
+  url?: string;
 
-export interface ApiEndpointMetadata {
-  type: "api-endpoint";
-  /** Realistic-looking but non-functional internal URL an attacker might probe. */
-  endpointUrl: string;
-  method: "GET" | "POST";
-  placementHint: string;
+  // web_bug
+  image_url?: string;
+  html_snippet?: string;
+
+  // decoy_file (`content` is stripped from list responses — fetch the detail)
+  format?: string;
+  filename?: string;
+  content?: string;
+  preview?: string;
+  content_type?: string;
+  download_url?: string;
+
+  // db_row
+  email?: string;
+  password_hash?: string;
+  profile_url?: string;
+  sql?: string;
+
+  // honey_email
+  email_address?: string;
+
+  // dns_token
+  hostname?: string;
+
+  // fake_endpoint
+  path?: string;
+  ingest_url?: string;
+  /** A real HMAC key for the customer's own app — worth a copy-once affordance. */
+  ingest_secret?: string;
+  signature_header?: string;
 }
 
 export interface Token {
-  /** e.g. "tok_9f2ac1" */
-  id: string;
-  /** User-supplied label, e.g. "Finance S3 decoy key". */
-  name: string;
+  token_id: string;
+  owner_id: string;
   type: TokenType;
+  name: string;
+  description: string;
+  /** Free text, and the first line of every alert. Required in the wizard. */
+  placement: string;
   status: TokenStatus;
-  /** ISO 8601. */
-  createdAt: string;
-  /** ISO 8601, or null if never triggered. */
-  lastTriggeredAt: string | null;
-  triggerCount: number;
-  alertChannels: AlertChannel[];
-  metadata: TokenMetadata;
-  tags: string[];
+  /** The bait identifier baked into generated URLs. */
+  trigger_key: string;
+  /** Unix epoch SECONDS as a float, UTC. Not milliseconds, not ISO. */
+  created_at: number;
+  last_triggered_at: number | null;
+  trigger_count: number;
+  artifacts: TokenArtifacts;
+  /** Empty means "all of this owner's channels". */
+  channel_ids: string[];
+  /** IPs and CIDRs whose triggers are recorded but classified `self_test`. */
+  ignore_sources: string[];
 }
 
-// ---------------------------------------------------------------------------
-// TriggerEvent
-// ---------------------------------------------------------------------------
-
-export interface EventGeolocation {
-  country: string;
-  /** ISO 3166-1 alpha-2, used for flag rendering and map grouping. */
-  countryCode: string;
-  city: string;
-  lat: number;
-  lng: number;
-}
-
-export interface EventRequestDetails {
+/**
+ * Vector-specific evidence bag.
+ *
+ * ⚠️ EVERY FIELD HERE IS ATTACKER-CONTROLLED — `user_agent`, `path`,
+ * `headers`, `referer`, `mail_from` were all typed by whoever tripped the
+ * token. Never render any of it as HTML.
+ */
+export interface Evidence {
+  // http
   method?: string;
   path?: string;
+  query?: Record<string, string>;
   headers?: Record<string, string>;
+  http_version?: string;
+  referer?: string;
+  /** Parsed user agent. */
+  client?: {
+    kind: "browser" | "tool" | "unknown";
+    client: string;
+    raw?: string;
+  };
+  // cloudtrail
+  event_name?: string;
+  error_code?: string;
+  // dns
+  query_name?: string;
+  // email
+  mail_from?: string;
+  subject?: string;
 }
 
 export interface TriggerEvent {
-  /** e.g. "evt_4a1c88" */
-  id: string;
-  tokenId: string;
-  /** Denormalized from the token so the event feed can render without a join. */
-  tokenType: TokenType;
-  /** ISO 8601. */
-  timestamp: string;
-  sourceIp: string;
-  geolocation: EventGeolocation;
-  userAgent: string;
-  /** Populated mainly for `api-endpoint` tokens, where the HTTP request matters. */
-  requestDetails?: EventRequestDetails;
-  alertsSent: AlertChannel[];
-  severity: EventSeverity;
+  event_id: string;
+  owner_id: string;
+  token_id: string;
+  token_type: TokenType;
+  vector: Vector;
+  /** Unix epoch seconds as a float, UTC. */
+  ts: number;
+  /** Attacker-controlled. */
+  source_ip: string;
+  /** Attacker-controlled. Never render as HTML. */
+  user_agent: string;
+  geo: Geo;
+  classification: Classification;
+  /** 0-100. Bands: >=80 critical, >=60 high, >=40 medium, else low. */
+  severity: number;
+  /** Plain-English justification for the score — the argument behind the number. */
+  reasons: string[];
+  evidence: Evidence;
+  alerted: boolean;
+  /** Set when no alert was sent, and says why. Show it, or users think alerting is broken. */
+  suppression_reason: string | null;
+}
+
+export interface AlertChannel {
+  channel_id: string;
+  type: ChannelType;
+  name: string;
+  /** Redacted on read — webhook URLs are truncated, phone numbers masked. */
+  config: Record<string, string>;
+  last_error: string | null;
+  last_sent_at: number | null;
 }
 
 // ---------------------------------------------------------------------------
-// Endpoints
+// Token-type catalogue (drives the deploy wizard)
+// ---------------------------------------------------------------------------
+
+export interface TokenTypeInfo {
+  label: string;
+  detects: string;
+  vector: Vector;
+  /**
+   * Option name -> description. For `decoy_file`, `options.format` is itself
+   * an object of `{format_name: hint}`, hence the union.
+   */
+  options: Record<string, string | Record<string, string>>;
+}
+
+export interface TokenTypesResponse {
+  types: Record<string, TokenTypeInfo>;
+}
+
+// ---------------------------------------------------------------------------
+// Requests and responses
 //
-// Note: no request shape carries a userId. Ownership is resolved from the
-// caller's auth token server-side, never from a client-supplied id — a client
-// that can name the user it wants data for is a client that can read other
-// people's data. The mock layer simulates this the same way.
+// Note the list endpoints return a bare `{tokens}` / `{events}` — there is no
+// pagination envelope. They take `limit` (and `since` for events) and return
+// newest-first.
 // ---------------------------------------------------------------------------
 
-/** Shared envelope for paginated list responses. */
-export interface Paginated {
-  total: number;
-  page: number;
-  pageSize: number;
+export interface ListTokensParams {
+  limit?: number;
 }
 
-/** GET /tokens */
-export interface GetTokensParams {
-  status?: TokenStatus;
-  type?: TokenType;
-  /** Free-text match against the token name. */
-  search?: string;
-  page?: number;
-  pageSize?: number;
-}
-
-export interface GetTokensResponse extends Paginated {
+export interface ListTokensResponse {
   tokens: Token[];
 }
 
-/** GET /tokens/:id */
-export interface GetTokenResponse {
-  token: Token;
-}
-
-/** PATCH /tokens/:id — currently only status is mutable. */
-export interface UpdateTokenRequest {
-  status: TokenStatus;
-}
-
-export interface UpdateTokenResponse {
-  token: Token;
-}
-
-/** POST /tokens/deploy */
-export type DeployTokenConfig =
-  // `mode` defaults to "simulated" so deploying a token never provisions real
-  // AWS resources by accident. "live" requires Person A's backend to create an
-  // IAM user, so the wizard keeps it disabled until that exists.
-  | { type: "aws-access-key"; region: string; mode: AwsKeyMode }
-  | { type: "database-row"; tableName: string; fields: Record<string, string> }
-  | {
-      type: "decoy-file";
-      fileName: string;
-      template: "passwords" | "ssh-keys" | "customer-export";
-    }
-  | { type: "api-endpoint"; path: string; method: "GET" | "POST" };
-
-export interface DeployTokenRequest {
+export interface CreateTokenRequest {
+  type: TokenType;
   name: string;
-  alertChannels: AlertChannel[];
-  tags?: string[];
-  // No top-level `type` field: `config` is already discriminated on `type`,
-  // and duplicating it here would just be a second place that could disagree
-  // with the first.
-  config: DeployTokenConfig;
-  /**
-   * Where the user plans to plant this token, e.g. "~/.aws/credentials on
-   * jump-box-03". Copied verbatim into `Token.metadata.placementHint`.
-   *
-   * This is a top-level request field rather than part of `config` because
-   * it means the same thing for every token type — unlike `config`, which is
-   * genuinely different per type.
-   */
-  placementHint: string;
+  placement: string;
+  description?: string;
+  options?: Record<string, string>;
+  channel_ids?: string[];
+  ignore_sources?: string[];
 }
 
-export interface DeployTokenResponse {
-  token: Token;
-  /** Copy-pasteable artifact to plant: an INI block, SQL INSERT, curl example, etc. */
-  snippet: string;
-  /** Only present for `decoy-file` tokens. */
-  downloadUrl?: string;
+export interface UpdateTokenRequest {
+  name?: string;
+  description?: string;
+  placement?: string;
+  status?: TokenStatus;
+  channel_ids?: string[];
+  ignore_sources?: string[];
 }
 
-/** GET /events */
-export interface GetEventsParams {
-  tokenId?: string;
-  /** ISO 8601 inclusive lower bound. */
-  from?: string;
-  /** ISO 8601 inclusive upper bound. */
-  to?: string;
-  severity?: EventSeverity;
-  page?: number;
-  pageSize?: number;
+export interface ListEventsParams {
+  token_id?: string;
+  /** Unix epoch seconds. */
+  since?: number;
+  limit?: number;
+  /** Defaults true server-side; false hides crawler/link_preview/self_test. */
+  include_benign?: boolean;
 }
 
-export interface GetEventsResponse extends Paginated {
+export interface ListEventsResponse {
   events: TriggerEvent[];
+}
+
+export interface StatsParams {
+  since?: number;
+  limit?: number;
+}
+
+export interface MapPoint {
+  lat: number;
+  lon: number;
+  ip: string;
+  ts: number;
+  severity: number;
+  classification: Classification;
+}
+
+export interface StatsResponse {
+  total_events: number;
+  suspect_events: number;
+  max_severity: number;
+  by_day: Record<string, number>;
+  by_country: Record<string, number>;
+  by_classification: Record<string, number>;
+  by_token_type: Record<string, number>;
+  map_points: MapPoint[];
+  tokens: { total: number; armed: number; triggered: number; disabled: number };
 }
 
 // ---------------------------------------------------------------------------
@@ -276,15 +327,30 @@ export interface GetEventsResponse extends Paginated {
 // ---------------------------------------------------------------------------
 
 /**
- * Thrown by the api layer for any non-success outcome, so callers (and
- * TanStack Query) handle mock failures exactly as they'll handle real ones.
+ * Thrown for any non-success response, so mock and real failures travel the
+ * same path through TanStack Query.
+ *
+ * A token belonging to another owner returns 404, never 403 — telling the two
+ * apart would let someone probe for valid token ids.
  */
 export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
+    /** FastAPI's `detail`, when present. */
+    public readonly detail?: unknown,
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+/** Severity bands, matching the thresholds the backend uses in alerts. */
+export type SeverityBand = "critical" | "high" | "medium" | "low";
+
+export function severityBand(severity: number): SeverityBand {
+  if (severity >= 80) return "critical";
+  if (severity >= 60) return "high";
+  if (severity >= 40) return "medium";
+  return "low";
 }
