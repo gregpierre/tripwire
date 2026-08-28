@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
+import { TokenDetailSkeleton } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TokenStatusAction } from "@/components/dashboard/token-status-action";
@@ -20,12 +19,7 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
   const { data, isLoading, isError, error, refetch } = useToken(tokenId);
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-48 rounded-xl" />
-      </div>
-    );
+    return <TokenDetailSkeleton />;
   }
 
   if (isError) {
@@ -33,11 +27,12 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
     return (
       <EmptyState
         icon={TriangleAlert}
+        tone="alert"
         title={notFound ? "Token not found" : "Couldn't load this token"}
         description={
           notFound
-            ? "It may have been removed, or it belongs to a different account."
-            : "Something went wrong fetching this token."
+            ? "This token doesn't exist, or it belongs to a different account. Those two cases look identical on purpose — telling them apart would let someone probe for valid token IDs."
+            : "The request failed before it reached this token's record."
         }
         action={
           notFound ? (
@@ -86,7 +81,7 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm">
+            <CardTitle className="eyebrow flex items-center gap-2">
               <TypeIcon className="text-muted-foreground size-4" />
               Token details
             </CardTitle>
@@ -96,7 +91,7 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
               {getMetadataFields(token).map((field) => (
                 <div key={field.label} className="contents">
                   <dt className="text-muted-foreground capitalize">{field.label}</dt>
-                  <dd className="font-mono text-xs break-all sm:text-sm">{field.value}</dd>
+                  <dd className="data-value text-xs break-all sm:text-sm">{field.value}</dd>
                 </div>
               ))}
             </dl>
@@ -104,9 +99,12 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
             {token.tags.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1">
                 {token.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary" className="font-normal">
+                  <span
+                    key={tag}
+                    className="bg-muted/70 text-muted-foreground rounded px-1.5 py-0.5 font-mono text-[10px] tracking-wide"
+                  >
                     {tag}
-                  </Badge>
+                  </span>
                 ))}
               </div>
             )}
@@ -115,13 +113,13 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Activity</CardTitle>
+            <CardTitle className="eyebrow">Activity</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid grid-cols-1 gap-3 text-sm">
               <div>
                 <dt className="text-muted-foreground text-xs">Triggers</dt>
-                <dd className="text-lg font-semibold">{token.triggerCount}</dd>
+                <dd className="data-value text-2xl leading-none font-semibold">{token.triggerCount}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground text-xs">Last triggered</dt>
@@ -140,7 +138,7 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
 
       {/* Same feed component as /events, scoped to this token. */}
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">Trigger history</h2>
+        <h2 className="eyebrow">Trigger history</h2>
         <EventFeed tokenId={token.id} />
       </section>
     </div>

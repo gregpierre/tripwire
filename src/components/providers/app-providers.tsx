@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "next-themes";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth/auth-context";
@@ -33,10 +34,16 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>{children}</TooltipProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    // `attribute="class"` is what makes next-themes toggle the `.dark` class
+    // Tailwind's dark variant is configured against. Without this provider the
+    // entire dark palette is unreachable — and `useTheme()` in
+    // components/ui/sonner.tsx silently falls back to "system" forever.
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

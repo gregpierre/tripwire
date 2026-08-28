@@ -85,7 +85,9 @@ describe("TokenList", () => {
     await user.type(screen.getByPlaceholderText(/search by name/i), "no such token");
 
     expect(await screen.findByText("No tokens match these filters")).toBeInTheDocument();
-    expect(screen.getByText(/try a different status, type, or search term/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/nothing matches this combination/i),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /clear filters/i }));
     expect(await screen.findByText("Finance S3 decoy key")).toBeInTheDocument();

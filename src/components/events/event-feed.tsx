@@ -12,9 +12,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/shared/empty-state";
+import {
+  ChartSkeleton,
+  EventTableSkeleton,
+  MapSkeleton,
+  StatTilesSkeleton,
+} from "@/components/shared/loading-skeletons";
 import { EventMap } from "@/components/events/event-map";
 import { EventTable } from "@/components/events/event-table";
 import { EventDetailSheet } from "@/components/events/event-detail-sheet";
@@ -54,8 +59,9 @@ export function EventFeed({ tokenId }: { tokenId?: string } = {}) {
     return (
       <EmptyState
         icon={TriangleAlert}
+        tone="alert"
         title="Couldn't load events"
-        description="Something went wrong fetching your trigger events."
+        description="The request failed before it reached your event history. Triggers are still being recorded — this is a display problem, not a detection one."
         action={
           <Button variant="outline" size="sm" onClick={() => refetch()}>
             Try again
@@ -100,26 +106,29 @@ export function EventFeed({ tokenId }: { tokenId?: string } = {}) {
 
       {isLoading ? (
         <div className="flex flex-col gap-4">
-          <Skeleton className="h-[280px] rounded-xl" />
-          <Skeleton className="h-[380px] rounded-xl" />
+          <StatTilesSkeleton />
+          <ChartSkeleton />
+          <MapSkeleton />
+          <EventTableSkeleton />
         </div>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-3">
             {totals.map(({ severity: s, count }) => (
-              <Card key={s}>
-                <CardContent className="flex flex-col gap-1 py-4">
-                  <span className="flex items-center gap-1.5">
-                    <span
-                      aria-hidden
-                      className="size-2 rounded-[2px]"
-                      style={{ background: SEVERITY_META[s].chartColor }}
-                    />
-                    <span className="text-muted-foreground text-xs">
-                      {SEVERITY_META[s].label}
-                    </span>
+              <Card key={s} className="relative gap-0 overflow-hidden">
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-0.5"
+                  style={{ background: SEVERITY_META[s].chartColor }}
+                />
+                <CardContent className="flex flex-col gap-1.5 py-4">
+                  <span className="eyebrow">{SEVERITY_META[s].label}</span>
+                  <span
+                    className="data-value text-2xl leading-none font-semibold"
+                    style={count > 0 ? { color: SEVERITY_META[s].chartColor } : undefined}
+                  >
+                    {count}
                   </span>
-                  <span className="font-mono text-2xl tabular-nums">{count}</span>
                 </CardContent>
               </Card>
             ))}
@@ -127,7 +136,7 @@ export function EventFeed({ tokenId }: { tokenId?: string } = {}) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">Triggers over time</CardTitle>
+              <CardTitle className="eyebrow">Triggers over time</CardTitle>
             </CardHeader>
             <CardContent>
               <EventTimeseriesChart data={buckets} />
@@ -136,7 +145,7 @@ export function EventFeed({ tokenId }: { tokenId?: string } = {}) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">Where triggers came from</CardTitle>
+              <CardTitle className="eyebrow">Where triggers came from</CardTitle>
             </CardHeader>
             <CardContent>
               <EventMap events={events} />
@@ -149,8 +158,13 @@ export function EventFeed({ tokenId }: { tokenId?: string } = {}) {
               title="No triggers in this window"
               description={
                 severity === "all"
-                  ? "Nothing has touched your honeytokens in this period. That's the good outcome — though silence isn't proof nobody's there."
+                  ? "Nothing has touched your honeytokens in this period."
                   : `No ${SEVERITY_META[severity].label.toLowerCase()} events in this period.`
+              }
+              footnote={
+                severity === "all"
+                  ? "That's the good outcome — but honeytokens are high-precision and low-recall. Silence means nobody tripped one, not that nobody is there."
+                  : undefined
               }
             />
           ) : (

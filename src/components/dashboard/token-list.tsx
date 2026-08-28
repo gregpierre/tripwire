@@ -5,8 +5,8 @@ import { useState } from "react";
 import { ShieldOff, ShieldPlus, TriangleAlert } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
+import { TokenGridSkeleton } from "@/components/shared/loading-skeletons";
 import { TokenCard } from "@/components/dashboard/token-card";
 import { TokenFilters, type TokenFiltersState } from "@/components/dashboard/token-filters";
 import { useTokens } from "@/hooks/use-tokens";
@@ -30,19 +30,14 @@ export function TokenList() {
     <div className="flex flex-col gap-4">
       <TokenFilters value={filters} onChange={setFilters} />
 
-      {isLoading && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-[188px] rounded-xl" />
-          ))}
-        </div>
-      )}
+      {isLoading && <TokenGridSkeleton />}
 
       {isError && (
         <EmptyState
           icon={TriangleAlert}
+          tone="alert"
           title="Couldn't load your honeytokens"
-          description="Something went wrong fetching your tokens."
+          description="The request failed before it reached your token list. Your tokens are unaffected — this is a display problem, not a detection one."
           action={
             <Button variant="outline" size="sm" onClick={() => refetch()}>
               Try again
@@ -61,8 +56,13 @@ export function TokenList() {
           }
           description={
             filtersActive
-              ? "Try a different status, type, or search term."
-              : "Generate your first fake credential, file, or endpoint to start watching for intruders."
+              ? "Nothing matches this combination of status, type, and search."
+              : "A honeytoken is a fake credential, file, or endpoint planted where an attacker would look. Nothing legitimate touches it, so anything that does is worth knowing about."
+          }
+          footnote={
+            filtersActive
+              ? undefined
+              : "Start with a decoy file on a shared drive — it needs no cloud setup and catches the rummaging stage."
           }
           action={
             filtersActive ? (

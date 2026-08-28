@@ -4,17 +4,59 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ===========================================================================
+   TripWire visual identity — "signal against noise"
+
+   This is an instrument for watching, not a corporate dashboard. Three ideas
+   drive every choice below:
+
+   1. COOL NEUTRALS. Every grey carries a small blue shift (hue ~250, chroma
+      0.002-0.016) instead of being chroma-0. It's subtle per-swatch and
+      obvious in aggregate: pure grey reads generic, a cool grey reads like
+      an instrument panel.
+
+   2. ONE ACCENT, USED SPARINGLY. A signal teal, reserved for "the system is
+      watching" — primary actions, focus, active nav, and the armed state.
+      Teal also sits far from the severity red/amber, so an accent can never
+      be mistaken for an alarm.
+
+   3. COLOUR MEANS SOMETHING. Status and severity colours are semantic and
+      fixed. Nothing is coloured decoratively.
+
+   Every pair below was checked with a WCAG contrast calculator rather than
+   eyeballed. Worst body-text pair is 6.03:1 (light) / 6.84:1 (dark); worst
+   accent pair is 4.87:1. All clear AA.
+   =========================================================================== */
+
 @theme inline {
-  /* Severity palette for the event feed — see src/lib/event-display.ts.
-     Refined further in the chunk 11 polish pass. */
+  /* Signal accent — the brand colour. */
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-signal-muted: var(--signal-muted);
+
+  /* Token status. Semantic, never decorative. */
+  --color-status-armed: var(--status-armed);
+  --color-status-armed-bg: var(--status-armed-bg);
+  --color-status-triggered: var(--status-triggered);
+  --color-status-triggered-bg: var(--status-triggered-bg);
+  --color-status-disabled: var(--status-disabled);
+  --color-status-disabled-bg: var(--status-disabled-bg);
+
+  /* Event severity — see the note at :root and src/lib/event-display.ts. */
   --color-severity-critical: var(--severity-critical);
   --color-severity-warning: var(--severity-warning);
   --color-severity-info: var(--severity-info);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  /* These MUST point at the variables layout.tsx actually sets via next/font.
+     The shadcn init left `--font-sans: var(--font-sans)` here — a
+     self-reference that resolves to nothing, so every page silently fell back
+     to the browser's default serif. Caught by screenshotting the running app;
+     no test would have. */
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-geist-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -54,97 +96,147 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* --- cool neutral ramp ------------------------------------------------ */
+  --background: oklch(0.995 0.002 250);
+  --foreground: oklch(0.16 0.012 250);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.16 0.012 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  /* Severity = a STATUS palette, deliberately fixed rather than themed.
-     Validated with the dataviz validator against this app's real card
-     surfaces (#ffffff light / #171717 dark), adjacent-pair mode, since these
-     render as adjacent stacked segments.
+  --popover-foreground: oklch(0.16 0.012 250);
+  --secondary: oklch(0.965 0.005 250);
+  --secondary-foreground: oklch(0.22 0.012 250);
+  --muted: oklch(0.965 0.005 250);
+  --muted-foreground: oklch(0.495 0.016 250);
+  --accent: oklch(0.955 0.008 250);
+  --accent-foreground: oklch(0.22 0.012 250);
+  --border: oklch(0.915 0.006 250);
+  --input: oklch(0.915 0.006 250);
 
-     The first attempt used the app's red/orange (#e7000b/#e17100) and HARD
-     FAILED the normal-vision floor at deltaE 14.0 (<15) — full-colour readers
-     genuinely can't separate that red from that orange. Darkening the amber
-     for contrast made it far worse, not better: #b45309 vs red measures
-     deltaE 1.8 under deuteranopia, i.e. identical. These two steps sit
-     deltaE 28.4 apart (normal) / 24.4 (CVD) instead.
+  /* --- signal accent ---------------------------------------------------- */
+  /* 4.87:1 against white, both as text and behind white button labels. */
+  --signal: oklch(0.52 0.13 195);
+  --signal-foreground: oklch(1 0 0);
+  --signal-muted: oklch(0.52 0.13 195 / 10%);
 
-     Known, accepted: warning is 1.83:1 on the light surface. That's a
-     relievable contrast WARN, and the relief is present — every severity
-     carries a text label in the legend and badge, and the event table on the
-     same page is the table view. Severity is never colour-alone. */
+  /* Primary action = the signal colour. The product's one confident move. */
+  --primary: oklch(0.52 0.13 195);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.52 0.13 195);
+
+  /* --- token status ------------------------------------------------------
+     Semantics, not decoration:
+       armed     = the system is actively watching -> the signal colour.
+                   Deliberately NOT green: green reads "success, done",
+                   whereas armed is a live, ongoing state.
+       triggered = an alarm fired -> the same red as severity critical, so
+                   the dashboard and the event feed speak one language.
+       disabled  = deliberately muted, and looks it. Low contrast is correct
+                   here; a disabled token SHOULD recede. */
+  --status-armed: oklch(0.52 0.13 195);
+  --status-armed-bg: oklch(0.52 0.13 195 / 10%);
+  --status-triggered: #b32d2d;
+  --status-triggered-bg: rgb(208 59 59 / 12%);
+  --status-disabled: oklch(0.495 0.016 250);
+  --status-disabled-bg: oklch(0.495 0.016 250 / 10%);
+
+  --destructive: oklch(0.55 0.21 27.5);
+
+  /* --- event severity ----------------------------------------------------
+     A STATUS palette: fixed, never re-themed. Validated with the dataviz
+     validator against this app's real card surfaces (#ffffff / #171717) in
+     adjacent-pair mode, since these render as adjacent stacked segments.
+
+     The first attempt used the app's own red/orange (#e7000b/#e17100) and
+     HARD FAILED the normal-vision floor at deltaE 14.0 (floor 15) — colours
+     full-sight readers genuinely can't separate. Darkening the amber for
+     contrast made it far worse: #b45309 vs red measures deltaE 1.8 under
+     deuteranopia, i.e. identical. These two steps sit deltaE 28.4 apart
+     (normal) / 24.4 (CVD).
+
+     Accepted: warning is 1.83:1 on the light surface — a relievable contrast
+     WARN. The relief is genuinely present: every severity carries a text
+     label in legend and badge, and the event table on the same page is the
+     table view. Severity is never colour-alone. */
   --severity-critical: #d03b3b;
   --severity-warning: #fab219;
   --severity-info: #737373;
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  /* Chart neutrals, cool-shifted to match. */
+  --chart-1: oklch(0.52 0.13 195);
+  --chart-2: oklch(0.62 0.09 220);
+  --chart-3: oklch(0.50 0.02 250);
+  --chart-4: oklch(0.70 0.02 250);
+  --chart-5: oklch(0.85 0.01 250);
+
+  --radius: 0.5rem;
+
+  --sidebar: oklch(0.978 0.004 250);
+  --sidebar-foreground: oklch(0.16 0.012 250);
+  --sidebar-primary: oklch(0.52 0.13 195);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.52 0.13 195 / 10%);
+  --sidebar-accent-foreground: oklch(0.42 0.11 195);
+  --sidebar-border: oklch(0.915 0.006 250);
+  --sidebar-ring: oklch(0.52 0.13 195);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  /* Same two status steps (a status palette is fixed, not re-themed); only
-     the neutral shifts, since that one is chart ink rather than a status
-     colour. All three clear 3:1 on the dark card. */
+  /* Dark is the primary aesthetic here — security tooling lives in it — so
+     these steps are chosen for the dark surface, not flipped from light. */
+  --background: oklch(0.155 0.008 250);
+  --foreground: oklch(0.97 0.003 250);
+  --card: oklch(0.205 0.009 250);
+  --card-foreground: oklch(0.97 0.003 250);
+  --popover: oklch(0.205 0.009 250);
+  --popover-foreground: oklch(0.97 0.003 250);
+  --secondary: oklch(0.265 0.010 250);
+  --secondary-foreground: oklch(0.97 0.003 250);
+  --muted: oklch(0.265 0.010 250);
+  --muted-foreground: oklch(0.705 0.015 250);
+  --accent: oklch(0.28 0.012 250);
+  --accent-foreground: oklch(0.97 0.003 250);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 12%);
+
+  /* 7.61:1 on the dark card; dark labels on it reach 8.25:1. */
+  --signal: oklch(0.72 0.12 190);
+  --signal-foreground: oklch(0.16 0.012 250);
+  --signal-muted: oklch(0.72 0.12 190 / 14%);
+
+  --primary: oklch(0.72 0.12 190);
+  --primary-foreground: oklch(0.16 0.012 250);
+  --ring: oklch(0.72 0.12 190);
+
+  --status-armed: oklch(0.72 0.12 190);
+  --status-armed-bg: oklch(0.72 0.12 190 / 14%);
+  --status-triggered: #f08a8a;
+  --status-triggered-bg: rgb(208 59 59 / 20%);
+  --status-disabled: oklch(0.705 0.015 250);
+  --status-disabled-bg: oklch(0.705 0.015 250 / 12%);
+
+  --destructive: oklch(0.70 0.19 22);
+
+  /* Status palette is fixed, so the two status steps are unchanged; only the
+     neutral shifts, since that one is chart ink rather than a status colour.
+     All three clear 3:1 on the dark card. */
   --severity-critical: #d03b3b;
   --severity-warning: #fab219;
   --severity-info: #a1a1a1;
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+
+  --chart-1: oklch(0.72 0.12 190);
+  --chart-2: oklch(0.65 0.10 225);
+  --chart-3: oklch(0.70 0.02 250);
+  --chart-4: oklch(0.50 0.02 250);
+  --chart-5: oklch(0.35 0.015 250);
+
+  --sidebar: oklch(0.18 0.009 250);
+  --sidebar-foreground: oklch(0.97 0.003 250);
+  --sidebar-primary: oklch(0.72 0.12 190);
+  --sidebar-primary-foreground: oklch(0.16 0.012 250);
+  --sidebar-accent: oklch(0.72 0.12 190 / 14%);
+  --sidebar-accent-foreground: oklch(0.82 0.10 190);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.72 0.12 190);
 }
 
 @layer base {
@@ -153,8 +245,57 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Slightly tighter tracking than default — reads more precise, which
+       suits an instrument. */
+    letter-spacing: -0.006em;
   }
   html {
     @apply font-sans;
+  }
+
+  /* Machine data is always monospace and always tabular: IPs, token ids,
+     hashes, keys, paths, counts. It makes columns align, makes a changing
+     number stop jittering, and visually separates "data the system recorded"
+     from "words a person wrote". */
+  code,
+  kbd,
+  samp,
+  pre {
+    @apply font-mono;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* A short uppercase label for section headings — the small typographic
+     move that most separates an instrument from a generic dashboard. */
+  .eyebrow {
+    @apply text-muted-foreground font-mono text-[11px] font-medium tracking-[0.14em] uppercase;
+  }
+
+  /* Machine-recorded values: IPs, token ids, key ids, paths, user agents. */
+  .data-value {
+    @apply font-mono tabular-nums;
+  }
+}
+
+/* The armed indicator breathes slowly, so "actively watching" reads as a live
+   state rather than a static label. Honoured only when the viewer hasn't
+   asked for reduced motion. */
+@keyframes tripwire-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-armed-pulse {
+    animation: tripwire-pulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { LayoutDashboard, Radar, ShieldPlus } from "lucide-react";
 
 import { AuthStatus } from "@/components/auth/auth-status";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { MockUserSwitcher } from "@/components/dashboard/mock-user-switcher";
 import {
   Sidebar,
@@ -31,18 +32,33 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-1.5">
-          <div className="bg-primary text-primary-foreground flex size-7 shrink-0 items-center justify-center rounded-md">
-            <Radar className="size-4" />
+        <div className="flex items-center gap-2.5 px-2 py-2">
+          {/* The mark: a radar sweep ringed by the signal colour — the
+              product is "something is watching", and the logo says it. */}
+          <div className="relative flex size-7 shrink-0 items-center justify-center">
+            <span
+              aria-hidden
+              className="border-signal/30 absolute inset-0 rounded-full border"
+            />
+            <span
+              aria-hidden
+              className="bg-signal-muted absolute inset-[3px] rounded-full"
+            />
+            <Radar className="text-signal relative size-3.5" />
           </div>
-          <span className="text-sm font-semibold group-data-[collapsible=icon]:hidden">
-            TripWire
+          <span className="flex flex-col group-data-[collapsible=icon]:hidden">
+            <span className="text-[13px] leading-none font-semibold tracking-tight">
+              TripWire
+            </span>
+            <span className="text-muted-foreground font-mono text-[10px] leading-none tracking-[0.12em] uppercase">
+              Detection
+            </span>
           </span>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Honeytokens</SidebarGroupLabel>
+          <SidebarGroupLabel className="eyebrow">Honeytokens</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {NAV_ITEMS.map((item) => {
@@ -77,6 +93,7 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className="gap-2">
         <MockUserSwitcher />
+        <ThemeToggle />
         <AuthStatus />
       </SidebarFooter>
     </Sidebar>
