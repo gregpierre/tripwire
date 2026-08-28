@@ -32,6 +32,12 @@ export function TokenStatusAction({ token }: { token: Token }) {
 
   function handleConfirm() {
     const nextStatus = token.status === "disabled" ? "armed" : "disabled";
+
+    // Close immediately. The cache is updated optimistically, so the badge has
+    // already changed behind the dialog — holding it open would reintroduce
+    // exactly the wait the optimistic update exists to remove.
+    setConfirmOpen(false);
+
     updateStatus.mutate(
       { id: token.id, status: nextStatus },
       {
@@ -41,10 +47,18 @@ export function TokenStatusAction({ token }: { token: Token }) {
               ? `${token.name} disabled`
               : `${token.name} re-armed`,
           );
-          setConfirmOpen(false);
         },
         onError: () => {
-          toast.error(`Couldn't ${nextAction} ${token.name}. Try again.`);
+          // The hook has already rolled the cache back, so the badge is
+          // accurate again by now. This message still has to be emphatic:
+          // a failed RE-ARM means the user believes a token is watching when
+          // it isn't, which is the one failure here with real consequences.
+          toast.error(
+            nextStatus === "armed"
+              ? `${token.name} is still DISABLED — re-arming failed. It is not watching.`
+              : `Couldn't disable ${token.name}. It is still armed and will alert.`,
+            { duration: 10000 },
+          );
         },
       },
     );
