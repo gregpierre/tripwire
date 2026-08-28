@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -40,9 +40,9 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
         }
         action={
           notFound ? (
-            <Button variant="outline" size="sm" render={<Link href="/dashboard" />}>
+            <Link href="/dashboard" className={buttonVariants({ variant: "outline", size: "sm" })}>
               Back to dashboard
-            </Button>
+            </Link>
           ) : (
             <Button variant="outline" size="sm" onClick={() => refetch()}>
               Try again

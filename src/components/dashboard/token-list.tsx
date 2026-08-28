@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ShieldOff, ShieldPlus, TriangleAlert } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { TokenCard } from "@/components/dashboard/token-card";
@@ -70,9 +70,9 @@ export function TokenList() {
                 Clear filters
               </Button>
             ) : (
-              <Button size="sm" render={<Link href="/deploy" />}>
+              <Link href="/deploy" className={buttonVariants({ size: "sm" })}>
                 Deploy a honeytoken
-              </Button>
+              </Link>
             )
           }
         />

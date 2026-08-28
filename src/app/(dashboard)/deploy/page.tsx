@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/shared/page-header";
+import { WizardShell } from "@/components/wizard/wizard-shell";
 
 export default function DeployPage() {
   return (
@@ -7,9 +8,7 @@ export default function DeployPage() {
         title="Deploy a Honeytoken"
         description="Generate a new fake credential, file, or endpoint to plant."
       />
-      <p className="text-muted-foreground text-sm">
-        The 4-step wizard lands in chunk 8.
-      </p>
+      <WizardShell />
     </>
   );
 }

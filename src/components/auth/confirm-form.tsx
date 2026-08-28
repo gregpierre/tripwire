@@ -7,7 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -86,9 +86,9 @@ export function ConfirmForm() {
           </CardDescription>
         </CardHeader>
         <CardFooter>
-          <Button className="w-full" render={<Link href="/signup" />}>
+          <Link href="/signup" className={buttonVariants({ className: "w-full" })}>
             Go to signup
-          </Button>
+          </Link>
         </CardFooter>
       </Card>
     );

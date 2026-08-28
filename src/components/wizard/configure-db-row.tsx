@@ -17,7 +17,9 @@ import type { DeployTokenConfig } from "@/lib/api/types";
 
 interface ConfigureDbRowProps {
   defaults?: Partial<DbRowStepValues>;
-  onBack: () => void;
+  // See the same-named prop in configure-aws-key.tsx for why this carries
+  // the current values rather than being a bare signal.
+  onBack: (common: CommonFieldsValues) => void;
   onNext: (common: CommonFieldsValues, config: DeployTokenConfig) => void;
 }
 
@@ -118,7 +120,7 @@ export function ConfigureDbRow({ defaults, onBack, onNext }: ConfigureDbRowProps
       </Field>
 
       <div className="mt-2 flex justify-between">
-        <Button type="button" variant="outline" onClick={onBack}>
+        <Button type="button" variant="outline" onClick={() => onBack(form.getValues())}>
           Back
         </Button>
         <Button type="submit">Review</Button>

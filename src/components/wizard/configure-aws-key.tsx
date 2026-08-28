@@ -25,7 +25,10 @@ const AWS_REGIONS = ["us-east-1", "us-east-2", "us-west-2", "eu-west-1"];
 
 interface ConfigureAwsKeyProps {
   defaults?: Partial<AwsKeyStepValues>;
-  onBack: () => void;
+  // Receives the current (possibly invalid/unsubmitted) common-field values,
+  // not just a bare signal — so the parent can preserve name/alerts/tags/
+  // placement even when the user leaves via Back rather than a valid submit.
+  onBack: (common: CommonFieldsValues) => void;
   onNext: (common: CommonFieldsValues, config: DeployTokenConfig) => void;
 }
 
@@ -107,7 +110,7 @@ export function ConfigureAwsKey({ defaults, onBack, onNext }: ConfigureAwsKeyPro
       </Field>
 
       <div className="mt-2 flex justify-between">
-        <Button type="button" variant="outline" onClick={onBack}>
+        <Button type="button" variant="outline" onClick={() => onBack(form.getValues())}>
           Back
         </Button>
         <Button type="submit">Review</Button>

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { DeployTokenConfig } from "@/lib/api/types";
+
 /**
  * Validation for the deploy wizard's "configure" step.
  *
@@ -78,4 +80,39 @@ export function parseTags(raw: string): string[] {
     .split(",")
     .map((t) => t.trim())
     .filter(Boolean);
+}
+
+/**
+ * Summarizes a raw, pre-generation `DeployTokenConfig` for the review step.
+ *
+ * Deliberately separate from `getMetadataFields` in `lib/token-display.ts`,
+ * which formats a *generated* Token's metadata (including fields like the
+ * generated access key that don't exist yet at review time). This one only
+ * ever sees what the user actually typed.
+ */
+export function getConfigSummaryFields(
+  config: DeployTokenConfig,
+): { label: string; value: string }[] {
+  switch (config.type) {
+    case "aws-access-key":
+      return [
+        { label: "Region", value: config.region },
+        { label: "Mode", value: "Simulated" },
+      ];
+    case "database-row":
+      return [
+        { label: "Table", value: config.tableName },
+        ...Object.entries(config.fields).map(([key, value]) => ({ label: key, value })),
+      ];
+    case "decoy-file":
+      return [
+        { label: "File name", value: config.fileName },
+        { label: "Template", value: config.template },
+      ];
+    case "api-endpoint":
+      return [
+        { label: "Path", value: config.path },
+        { label: "Method", value: config.method },
+      ];
+  }
 }

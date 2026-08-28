@@ -212,9 +212,46 @@ refresh and an open-redirect-guarded `?next=` return path. Token data is still
 mocked; the dev-only sidebar switcher picks which seeded account to view, so
 per-user isolation is demonstrable live.
 
-Chunk 8a complete: `deployToken()` + per-type generators, under test. Next up
-is chunk 8b (the wizard UI). This doc is updated whenever a decision here
+Chunk 8 complete: the deploy wizard is fully wired at `/deploy` — choose type
+→ configure → review → generate → result, all four token types, with the
+client-side download for decoy files working. Next up is chunk 9 (event
+feed: table → chart → map). This doc is updated whenever a decision here
 changes.
+
+### Wizard build notes (chunk 8b)
+
+- **RHF's generics are invariant, and `Control<any>` is not a true escape
+  hatch.** A concretely-typed `Control<SomeStepValues>` fails to satisfy even
+  `Control<any>` (it's a generic *instantiation*, still structurally
+  constrained), let alone `Control<CommonFieldsValues>`. `common-fields.tsx`
+  (shared across all 4 configure forms) types its props as bare `any`
+  instead — the actual bottom type — and casts back to a concrete
+  `FieldErrors<CommonFieldsValues>` internally so the JSX still gets
+  field-name checking. Every parent form still gets full validation via its
+  own `commonFieldsSchema.extend(...)` schema.
+- **Two real bugs the tests caught, not code review:**
+  1. `configure-db-row.tsx` set `aria-invalid` on each field-array row's
+     inputs but never rendered the actual `FieldError` text — a failing row
+     would show a red border with zero explanation. Caught because the test
+     asserting the error message timed out.
+  2. Clicking **Back** from any configure step discarded everything typed,
+     because `wizard-shell.tsx` only saved common fields on a valid
+     `onNext` submit, never on `onBack`. This contradicted the wizard's own
+     stated design (common fields persist across a type change). Fixed by
+     having every configure form's Back button report `form.getValues()`
+     (current, possibly-invalid values) rather than firing a bare signal.
+- **`Button`'s `render={<Link/>}` composition changes accessible role.**
+  Base UI's `Button` defaults `nativeButton: true` and warns when composed
+  onto a non-`<button>` element. Setting `nativeButton={false}` silences the
+  warning but makes the element report `role="button"` instead of the
+  anchor's native `role="link"` — objectively worse for a navigation link
+  (loses "open in new tab", right-click affordances, etc. for screen reader
+  users). The correct fix, matching shadcn's own convention: style the
+  `<Link>` directly with `buttonVariants({...})` instead of composing
+  through `Button`. Fixed in all 4 places this pattern existed (3 dated back
+  to chunks 6-7, only surfaced now because a console warning doesn't fail a
+  test by itself — the wizard-shell integration test happened to render the
+  first one of these paths that path-crossed a `screen.getByRole` assertion).
 
 ### Decoy-file downloads: a real architecture finding (chunk 8a)
 
