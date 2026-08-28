@@ -39,7 +39,7 @@ describe("getTokens — filtering, sorting, pagination", () => {
   it("filters by status", async () => {
     const { tokens, total } = await getTokens({ status: "triggered" });
 
-    expect(total).toBe(4);
+    expect(total).toBe(6);
     expect(tokens.every((t) => t.status === "triggered")).toBe(true);
   });
 

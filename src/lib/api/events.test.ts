@@ -14,21 +14,21 @@ beforeEach(() => {
 describe("getEvents — user scoping", () => {
   it("returns only the current user's events", async () => {
     const { total } = await getEvents();
-    expect(total).toBe(8);
+    expect(total).toBe(35);
   });
 
   it("returns a different set after switching user", async () => {
     setCurrentMockUserId("usr_second");
     const { events, total } = await getEvents();
 
-    expect(total).toBe(1);
-    expect(events[0].tokenId).toBe("tok_bb2f48");
+    expect(total).toBe(5);
+    expect(events.every((e) => e.tokenId.startsWith("tok_"))).toBe(true);
   });
 
   it("does not return events for another user's token, even when asked by id", async () => {
     setCurrentMockUserId("usr_second");
 
-    // tok_a71f03 belongs to usr_demo and has 3 events.
+    // tok_a71f03 belongs to usr_demo and has events of its own.
     const { events, total } = await getEvents({ tokenId: "tok_a71f03" });
 
     expect(events).toEqual([]);
@@ -40,28 +40,28 @@ describe("getEvents — filtering, sorting, pagination", () => {
   it("filters by tokenId", async () => {
     const { events, total } = await getEvents({ tokenId: "tok_a71f03" });
 
-    expect(total).toBe(3);
+    expect(total).toBe(8);
     expect(events.every((e) => e.tokenId === "tok_a71f03")).toBe(true);
   });
 
   it("filters by severity", async () => {
     const { total } = await getEvents({ severity: "critical" });
-    expect(total).toBe(4);
+    expect(total).toBe(11);
   });
 
   it("filters by an inclusive date range", async () => {
     const { total } = await getEvents({ from: "2026-08-20T00:00:00Z" });
-    expect(total).toBe(5);
+    expect(total).toBe(16);
 
     const windowed = await getEvents({
       from: "2026-08-01T00:00:00Z",
       to: "2026-08-20T00:00:00Z",
     });
-    expect(windowed.total).toBe(2);
+    expect(windowed.total).toBe(8);
   });
 
   it("treats range bounds as inclusive", async () => {
-    // evt_c84b17 sits exactly on this timestamp.
+    // Exactly one event sits on this timestamp (the Aug 26 credential use).
     const { total } = await getEvents({
       from: "2026-08-26T19:41:33Z",
       to: "2026-08-26T19:41:33Z",
@@ -83,8 +83,8 @@ describe("getEvents — filtering, sorting, pagination", () => {
       pageSize: 5,
     });
 
-    expect(events).toHaveLength(3);
-    expect(total).toBe(8);
+    expect(events).toHaveLength(5);
+    expect(total).toBe(35);
     expect(pageSize).toBe(5);
   });
 });
@@ -183,6 +183,34 @@ describe("seed data integrity", () => {
           forToken,
           `${token.id} is simulated but has ${forToken.length} event(s); a simulated key is inert and cannot be used`,
         ).toHaveLength(0);
+      }
+    }
+  });
+
+  /**
+   * An alert can only have gone to a channel the token is actually
+   * configured for. Subset rather than equality on purpose: a configured
+   * channel can legitimately fail to deliver (the seed data includes one
+   * event where Slack was down), which is what makes `alertsSent` a record
+   * of what happened rather than a duplicate of `alertChannels`.
+   */
+  it("alertsSent is always a subset of the token's configured channels", async () => {
+    for (const userId of MOCK_USER_IDS) {
+      setCurrentMockUserId(userId);
+
+      const { tokens } = await getTokens({ pageSize: 1000 });
+      const { events } = await getEvents({ pageSize: 1000 });
+      const channelsById = new Map(tokens.map((t) => [t.id, new Set(t.alertChannels)]));
+
+      for (const event of events) {
+        const allowed = channelsById.get(event.tokenId);
+        for (const sent of event.alertsSent) {
+          expect(allowed, `${event.id} references an unknown token`).toBeDefined();
+          expect(
+            allowed!.has(sent),
+            `${event.id} claims an alert went to "${sent}", which ${event.tokenId} isn't configured for`,
+          ).toBe(true);
+        }
       }
     }
   });

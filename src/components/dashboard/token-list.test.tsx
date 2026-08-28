@@ -30,10 +30,10 @@ describe("TokenList", () => {
 
     await user.click(screen.getByRole("tab", { name: "Triggered" }));
 
-    // 4 tokens are seeded as triggered.
+    // 6 tokens are seeded as triggered.
     expect(await screen.findByText("customers.billing_contacts honeyrow")).toBeInTheDocument();
     expect(screen.queryByText("Legacy jump-box credentials")).not.toBeInTheDocument(); // armed
-    expect(screen.getAllByRole("button", { name: /disable|re-arm/i })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /disable|re-arm/i })).toHaveLength(6);
   });
 
   /**
