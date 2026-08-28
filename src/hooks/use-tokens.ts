@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getToken, getTokens, updateTokenStatus } from "@/lib/api/tokens";
-import type { GetTokensParams, TokenStatus } from "@/lib/api/types";
+import { deployToken, getToken, getTokens, updateTokenStatus } from "@/lib/api/tokens";
+import type { DeployTokenRequest, GetTokensParams, TokenStatus } from "@/lib/api/types";
 
 /**
  * Centralized query keys so a mutation can invalidate "every token list,
@@ -30,6 +30,19 @@ export function useToken(id: string) {
   return useQuery({
     queryKey: tokenKeys.detail(id),
     queryFn: () => getToken(id),
+  });
+}
+
+export function useDeployToken() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (req: DeployTokenRequest) => deployToken(req),
+    onSuccess: () => {
+      // The new token needs to show up in every list view (dashboard,
+      // filtered or not) the moment the wizard finishes.
+      queryClient.invalidateQueries({ queryKey: tokenKeys.lists() });
+    },
   });
 }
 

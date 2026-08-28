@@ -210,8 +210,40 @@ Chunks 1-7 complete. Auth is real (AWS Cognito) end to end: signup → emailed
 code → confirm → login → protected routes → logout, with proactive token
 refresh and an open-redirect-guarded `?next=` return path. Token data is still
 mocked; the dev-only sidebar switcher picks which seeded account to view, so
-per-user isolation is demonstrable live. Next up is chunk 8 (deploy wizard).
-This doc is updated whenever a decision here changes.
+per-user isolation is demonstrable live.
+
+Chunk 8a complete: `deployToken()` + per-type generators, under test. Next up
+is chunk 8b (the wizard UI). This doc is updated whenever a decision here
+changes.
+
+### Decoy-file downloads: a real architecture finding (chunk 8a)
+
+First attempt gave `DecoyFileMetadata.downloadUrl` a value like
+`/api/decoys/:id`, backed by a Next.js route handler reading an in-memory
+store that `deployToken()` wrote to. Unit tests for it passed. It 404'd every
+time against an actually-running dev server.
+
+Cause: `deployToken()` is a plain function imported into `"use client"`
+components, so in real usage it executes **in the browser**, not on the Node
+server — true of the whole mock layer, by design (it's the code that becomes
+real `fetch()` calls later). A route handler can only run server-side. A
+browser-side write is invisible to it; they're different processes. The
+Vitest suite never caught this because it calls `deployToken()` and the route
+handler in the same process, hiding the exact split that a real HTTP request
+exposes.
+
+Fix: `downloadUrl` is now optional and left `undefined` in mock mode. Decoy
+files download exactly once, immediately, via a client-side Blob built from
+`DeployTokenResponse.snippet` (which equals the file content) in the wizard's
+result step — no network round trip, no storage, nothing that can 404. Real
+re-download from the token detail page waits for Person A's backend to
+populate a genuine `downloadUrl` (e.g. a presigned S3 link).
+
+**Lesson for later chunks:** a unit test exercising multiple layers together
+is not proof that a real client/server boundary works. Any mock feature that
+implies a Route Handler, `proxy.ts`, or anything else server-only needs an
+actual running-server check before being trusted, the way `docs/cognito-setup.md`
+already verifies Cognito against the live pool instead of only mocking it.
 
 ### Auth architecture (chunk 7)
 

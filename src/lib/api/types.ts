@@ -95,8 +95,17 @@ export interface DecoyFileMetadata {
   type: "decoy-file";
   fileName: string;
   fileSizeBytes: number;
-  /** Where the decoy file can be re-downloaded from. */
-  downloadUrl: string;
+  /**
+   * Where the decoy file can be re-downloaded from later (e.g. a presigned
+   * S3 URL from Person A's real backend).
+   *
+   * Optional and absent in mock mode: the mock layer runs client-side (it
+   * has to, since it's the same code that becomes real `fetch` calls later),
+   * so it has no server-side file storage to link to. In mock mode, download
+   * only happens once, immediately, from `DeployTokenResponse.snippet` in the
+   * wizard's result step — see docs/architecture/mock-api-contract.md.
+   */
+  downloadUrl?: string;
   placementHint: string;
 }
 
@@ -221,10 +230,21 @@ export type DeployTokenConfig =
 
 export interface DeployTokenRequest {
   name: string;
-  type: TokenType;
   alertChannels: AlertChannel[];
   tags?: string[];
+  // No top-level `type` field: `config` is already discriminated on `type`,
+  // and duplicating it here would just be a second place that could disagree
+  // with the first.
   config: DeployTokenConfig;
+  /**
+   * Where the user plans to plant this token, e.g. "~/.aws/credentials on
+   * jump-box-03". Copied verbatim into `Token.metadata.placementHint`.
+   *
+   * This is a top-level request field rather than part of `config` because
+   * it means the same thing for every token type — unlike `config`, which is
+   * genuinely different per type.
+   */
+  placementHint: string;
 }
 
 export interface DeployTokenResponse {

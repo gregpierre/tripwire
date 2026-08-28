@@ -11,13 +11,23 @@
 import { getCurrentMockUserId } from "@/lib/mocks/current-user";
 import { simulateLatency } from "@/lib/mocks/delay";
 import { getUserTokens, setUserTokens } from "@/lib/mocks/seed";
+import {
+  buildApiEndpointArtifact,
+  buildAwsKeyArtifact,
+  buildDbRowArtifact,
+  buildDecoyFileArtifact,
+  generateTokenId,
+} from "@/lib/mocks/token-generators";
 
 import {
   ApiError,
+  type DeployTokenRequest,
+  type DeployTokenResponse,
   type GetTokenResponse,
   type GetTokensParams,
   type GetTokensResponse,
   type Token,
+  type TokenMetadata,
   type UpdateTokenResponse,
   type TokenStatus,
 } from "./types";
@@ -99,6 +109,61 @@ export async function updateTokenStatus(
   return { token: updated };
 }
 
-// deployToken() (POST /tokens/deploy) is added in chunk 8 alongside the
-// per-type artifact generators, so the generator and its security writeup in
-// docs/token-types/ are written together.
+/** POST /tokens/deploy */
+export async function deployToken(req: DeployTokenRequest): Promise<DeployTokenResponse> {
+  // Generation feels heavier than a read — the mutation the UI should treat
+  // as genuinely "working", not instant.
+  await simulateLatency(800, 1800);
+
+  const id = generateTokenId();
+  let metadata: TokenMetadata;
+  let snippet: string;
+
+  switch (req.config.type) {
+    case "aws-access-key": {
+      const built = buildAwsKeyArtifact(req.config, req.name, req.placementHint);
+      metadata = built.metadata;
+      snippet = built.snippet;
+      break;
+    }
+    case "database-row": {
+      const built = buildDbRowArtifact(req.config, req.placementHint);
+      metadata = built.metadata;
+      snippet = built.snippet;
+      break;
+    }
+    case "decoy-file": {
+      const built = buildDecoyFileArtifact(req.config, req.placementHint);
+      metadata = built.metadata;
+      snippet = built.snippet;
+      break;
+    }
+    case "api-endpoint": {
+      const built = buildApiEndpointArtifact(req.config, req.placementHint);
+      metadata = built.metadata;
+      snippet = built.snippet;
+      break;
+    }
+  }
+
+  const token: Token = {
+    id,
+    name: req.name,
+    type: req.config.type,
+    status: "armed",
+    createdAt: new Date().toISOString(),
+    lastTriggeredAt: null,
+    triggerCount: 0,
+    alertChannels: req.alertChannels,
+    metadata,
+    tags: req.tags ?? [],
+  };
+
+  const userId = getCurrentMockUserId();
+  setUserTokens(userId, [token, ...getUserTokens(userId)]);
+
+  // downloadUrl is intentionally omitted: in mock mode there's no server-side
+  // file storage to link to (see the doc comment on DecoyFileMetadata). The
+  // wizard's result step downloads directly from `snippet` instead.
+  return { token, snippet };
+}

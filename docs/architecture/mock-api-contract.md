@@ -82,8 +82,23 @@ narrows it.
 |--------|--------|
 | `aws-access-key` | `mode`, `accessKeyId`, `region`, `placementHint` |
 | `database-row` | `tableName`, `fakeRecordPreview` (a `Record<string,string>`), `placementHint` |
-| `decoy-file` | `fileName`, `fileSizeBytes`, `downloadUrl`, `placementHint` |
+| `decoy-file` | `fileName`, `fileSizeBytes`, `downloadUrl?`, `placementHint` |
 | `api-endpoint` | `endpointUrl`, `method`, `placementHint` |
+
+**`downloadUrl` is optional and absent in mock mode.** The mock api layer runs
+client-side by design (it's the same code that becomes real `fetch` calls
+later), so it has no server-side file storage to hand back a link to — a
+route handler can't see state that only ever existed in a browser tab. This
+was tried and it genuinely doesn't work: an earlier version pointed
+`downloadUrl` at a Next.js route handler backed by an in-memory store, and it
+404'd every time against a real running server, even though the Vitest suite
+for it passed (the test called `deployToken()` and the handler in the same
+process, which hid the client/server split that a real HTTP round trip
+exposes). In mock mode, the decoy file downloads exactly once, immediately,
+via a client-side Blob built from `DeployTokenResponse.snippet` in the
+wizard's result step. Person A's real backend will populate `downloadUrl`
+with a real link (e.g. a presigned S3 URL), at which point the UI can use it
+for re-download from the token detail page too.
 
 `placementHint` is a free-text note from the user about where they planted it
 ("`~/.aws/credentials` on jump-box-03"). It matters more than it looks: when a
@@ -186,14 +201,20 @@ Request:
 ```jsonc
 {
   "name": "Finance S3 decoy key",
-  "type": "aws-access-key",
   "alertChannels": ["email", "slack"],
   "tags": ["prod", "finance"],
-  "config": { "type": "aws-access-key", "region": "us-east-1" }
+  "placementHint": "~/.aws/credentials on jump-box-03, profile [finance-reporting]",
+  "config": { "type": "aws-access-key", "region": "us-east-1", "mode": "simulated" }
 }
 ```
 
-`config` is a discriminated union matching `type`:
+Note there's no top-level `type` field — `config` is already discriminated on
+`type`, so a second copy of it at the top level would just be a second place
+that could disagree with the first. `placementHint` is also top-level rather
+than inside `config`, because it means the same thing for every token type,
+unlike `config`.
+
+`config` is a discriminated union matching `config.type`:
 
 | `type` | `config` fields |
 |--------|-----------------|
@@ -208,12 +229,14 @@ Response:
 {
   "token": { /* Token, status: "armed" */ },
   "snippet": "[finance-reporting]\naws_access_key_id = AKIA-TW7X2QMD-DECOY41\n...",
-  "downloadUrl": "/decoys/tok_a71f03/passwords.txt"  // decoy-file only
+  "downloadUrl": undefined  // absent in mock mode — see the DecoyFileMetadata note above
 }
 ```
 
 `snippet` is the copy-pasteable artifact the user plants: an INI block for an
-AWS key, a SQL `INSERT` for a database row, a `curl` example for an endpoint.
+AWS key, a SQL `INSERT` for a database row, a `curl` example for an endpoint —
+and for a `decoy-file`, the file's actual content, which the wizard also uses
+for its one-time client-side download.
 
 ### `PATCH /tokens/:id`
 
