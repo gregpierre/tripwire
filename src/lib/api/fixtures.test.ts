@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { Token, TriggerEvent } from "@/lib/api/types";
+
 import tokensFixture from "@mocks/data/tokens.json";
 import eventsFixture from "@mocks/data/events.json";
 
@@ -39,5 +41,73 @@ describe("mock fixtures", () => {
   it("still contains hyphenated decoy keys, so the sanitiser didn't just delete them", () => {
     const raw = JSON.stringify(tokensFixture);
     expect(raw).toMatch(/AKIA-[A-Z0-9]+-DECOY\d+/);
+  });
+});
+
+/**
+ * The fixtures are generated, then curated by hand — the generator produces
+ * faithful *shapes* but random *content*, and random content has no story: 39
+ * events from 39 distinct IPs, every one locatable, nothing that ever comes
+ * back. Whole features had nothing to demonstrate on.
+ *
+ * The curation re-points a handful of source_ip/ts values (it invents no
+ * events and edits no severities or classifications — those stay exactly as
+ * the backend computed them). These assertions exist because regenerating the
+ * fixtures would silently undo that, and the loss is invisible until someone
+ * opens the map and finds it flat.
+ *
+ * If you regenerate: re-apply the curation, don't delete this test.
+ */
+describe("curated demo narrative", () => {
+  const tokens = (tokensFixture as unknown as Record<string, Token[]>).usr_demo;
+  const events = (eventsFixture as unknown as Record<string, TriggerEvent[]>).usr_demo;
+
+  it("has one attacker who returns, across several tokens and several days", () => {
+    const byIp = new Map<string, TriggerEvent[]>();
+    for (const e of events) {
+      byIp.set(e.source_ip, [...(byIp.get(e.source_ip) ?? []), e]);
+    }
+    const repeat = [...byIp.values()].filter((group) => group.length > 1);
+
+    expect(repeat.length, "no IP appears twice — the map has no campaign to cluster").toBeGreaterThan(0);
+
+    const campaign = repeat.sort((a, b) => b.length - a.length)[0];
+    const spanDays =
+      (Math.max(...campaign.map((e) => e.ts)) - Math.min(...campaign.map((e) => e.ts))) / 86_400;
+
+    expect(new Set(campaign.map((e) => e.token_id)).size).toBeGreaterThanOrEqual(3);
+    expect(spanDays).toBeGreaterThan(1);
+  });
+
+  /**
+   * The backend returns an all-null Geo (never null) for a private source —
+   * see backend/backend/detect/enrich.py. Without one of these the map's
+   * "couldn't be placed" count is dead UI.
+   */
+  it("has triggers from inside the network, which cannot be plotted", () => {
+    const unlocatable = events.filter((e) => e.geo.lat === null);
+
+    expect(unlocatable.length).toBeGreaterThan(0);
+    for (const e of unlocatable) {
+      expect(Object.values(e.geo).every((v) => v === null)).toBe(true);
+      expect(e.geo, "an all-null Geo object, not null — that is what the server sends").not.toBeNull();
+    }
+  });
+
+  /** Two tokens sharing a name made "find that card" ambiguous in the UI. */
+  it("gives every token a distinct name", () => {
+    const names = tokens.map((t) => t.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  /** A token's summary must agree with the events actually in the fixture. */
+  it("keeps trigger_count and last_triggered_at in step with the events", () => {
+    for (const token of tokens) {
+      const mine = events.filter((e) => e.token_id === token.token_id);
+      expect(token.trigger_count, token.name).toBe(mine.length);
+      expect(token.last_triggered_at, token.name).toBe(
+        mine.length ? Math.max(...mine.map((e) => e.ts)) : null,
+      );
+    }
   });
 });
