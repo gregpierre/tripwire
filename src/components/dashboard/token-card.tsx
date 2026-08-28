@@ -1,28 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import { TriangleAlert } from "lucide-react";
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TokenStatusAction } from "@/components/dashboard/token-status-action";
-import { formatDateTime, TOKEN_TYPE_META } from "@/lib/token-display";
+import { isInertAwsKey, tokenTypeLabel } from "@/lib/token-display";
 import { formatRelativeTime } from "@/lib/event-display";
 import { cn } from "@/lib/utils";
-import type { Token } from "@/lib/api/types";
+import type { Token, TokenTypesResponse } from "@/lib/api/types";
+import { TokenTypeIcon } from "@/components/shared/token-type-icon";
 
-export function TokenCard({ token }: { token: Token }) {
-  const { label: typeLabel, icon: TypeIcon } = TOKEN_TYPE_META[token.type];
+export function TokenCard({
+  token,
+  catalogue,
+}: {
+  token: Token;
+  catalogue?: TokenTypesResponse;
+}) {
+  const typeLabel = tokenTypeLabel(token.type, catalogue);
   const isTriggered = token.status === "triggered";
   const isDisabled = token.status === "disabled";
+  const inert = isInertAwsKey(token);
 
   return (
     <Card
       className={cn(
         "group relative gap-0 overflow-hidden transition-colors",
-        // A triggered token is what needs attention, so it gets a coloured
-        // edge rather than blending into the grid.
         isTriggered && "border-status-triggered/35",
-        // A disabled token recedes — it is deliberately switched off.
         isDisabled && "opacity-70",
       )}
     >
@@ -30,25 +36,11 @@ export function TokenCard({ token }: { token: Token }) {
         <span aria-hidden className="bg-severity-critical absolute inset-x-0 top-0 h-0.5" />
       )}
 
-      {/*
-        One `min-w-0` child, which then owns its own layout.
-
-        CardHeader is a CSS *grid*, and grid items default to
-        `min-width: auto` — they refuse to shrink below their content. Nesting
-        the flex layout directly under it made the title row wider than the
-        card, so the status badge was pushed outside `overflow-hidden` and
-        disappeared entirely. `min-w-0` here is what re-enables shrinking.
-      */}
       <CardHeader className="pb-4">
+        {/* One min-w-0 child: CardHeader is a grid, and grid items refuse to
+            shrink below their content, which pushes the badge out of the card. */}
         <div className="flex min-w-0 flex-col gap-2.5">
-          {/* The name gets the card's full width. Sharing a line with the
-              badge left room for about three characters at card size, which
-              is worse than useless — the name is what identifies the token. */}
           <div className="flex min-w-0 items-center gap-2.5">
-            {/* The icon is the type indicator, so the type isn't repeated as
-                text below — at card width that text crowded out the token id,
-                which is the part you actually need to copy. `title` gives it
-                on hover and the sr-only span gives it to screen readers. */}
             <span
               title={typeLabel}
               className={cn(
@@ -58,11 +50,11 @@ export function TokenCard({ token }: { token: Token }) {
                   : "bg-muted/60 text-muted-foreground border-transparent",
               )}
             >
-              <TypeIcon className="size-4" />
+              <TokenTypeIcon type={token.type} className="size-4" />
               <span className="sr-only">{typeLabel}</span>
             </span>
             <Link
-              href={`/tokens/${token.id}`}
+              href={`/tokens/${token.token_id}`}
               title={token.name}
               className="hover:text-signal min-w-0 truncate text-sm leading-tight font-medium transition-colors"
             >
@@ -70,11 +62,9 @@ export function TokenCard({ token }: { token: Token }) {
             </Link>
           </div>
 
-          {/* Status sits on the meta line, where there's room for it. The
-              meta text truncates; the badge never does. */}
           <div className="flex min-w-0 items-center justify-between gap-2">
             <p className="text-muted-foreground data-value min-w-0 truncate text-xs">
-              {token.id}
+              {token.token_id}
             </p>
             <StatusBadge status={token.status} />
           </div>
@@ -82,40 +72,45 @@ export function TokenCard({ token }: { token: Token }) {
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
+        {/*
+          A simulated AWS key looks real but AWS has never heard of it, so it
+          can never fire. Saying so on the card is not optional — a token that
+          silently cannot work is worse than no token.
+        */}
+        {inert && (
+          <p className="text-muted-foreground flex items-start gap-1.5 rounded-md border border-dashed px-2 py-1.5 text-[11px] leading-snug">
+            <TriangleAlert className="mt-0.5 size-3 shrink-0" />
+            Simulated key — looks real, but will never fire.
+          </p>
+        )}
+
         <dl className="grid grid-cols-[5.5rem_1fr] gap-y-1.5 text-xs">
           <dt className="text-muted-foreground">Triggers</dt>
           <dd
             className={cn(
               "data-value",
-              token.triggerCount > 0
+              token.trigger_count > 0
                 ? "text-status-triggered font-medium"
                 : "text-muted-foreground",
             )}
           >
-            {token.triggerCount}
+            {token.trigger_count}
           </dd>
           <dt className="text-muted-foreground">Last seen</dt>
-          <dd
-            className={cn("truncate", !token.lastTriggeredAt && "text-muted-foreground")}
-            title={token.lastTriggeredAt ? formatDateTime(token.lastTriggeredAt) : undefined}
-          >
-            {/* Relative time scans far faster than a full timestamp at card
-                size; the exact value is on hover and on the detail page. */}
-            {token.lastTriggeredAt ? formatRelativeTime(token.lastTriggeredAt) : "Never"}
+          <dd className={cn("truncate", !token.last_triggered_at && "text-muted-foreground")}>
+            {token.last_triggered_at ? formatRelativeTime(token.last_triggered_at) : "Never"}
           </dd>
         </dl>
 
-        {token.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {token.tags.map((tag) => (
-              <span
-                key={tag}
-                className="bg-muted/70 text-muted-foreground rounded px-1.5 py-0.5 font-mono text-[10px] tracking-wide"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+        {token.placement && (
+          <p
+            className="text-muted-foreground truncate text-[11px]"
+            title={token.placement}
+          >
+            {/* The first thing in every alert — at 3am this is the answer to
+                "where did I put this". */}
+            Planted: <span className="data-value">{token.placement}</span>
+          </p>
         )}
 
         <div className="mt-auto flex justify-end border-t pt-3">

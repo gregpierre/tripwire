@@ -6,7 +6,6 @@ import { LayoutDashboard, Radar, ShieldPlus } from "lucide-react";
 
 import { AuthStatus } from "@/components/auth/auth-status";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { MockUserSwitcher } from "@/components/dashboard/mock-user-switcher";
 import {
   Sidebar,
   SidebarContent,
@@ -92,7 +91,6 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="gap-2">
-        <MockUserSwitcher />
         <ThemeToggle />
         <AuthStatus />
       </SidebarFooter>

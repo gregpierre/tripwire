@@ -2,72 +2,65 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Copy, Download, ShieldPlus } from "lucide-react";
+import { Check, Copy, Download, ShieldPlus, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { TOKEN_TYPE_META } from "@/lib/token-display";
-import type { DeployTokenResponse } from "@/lib/api/types";
+import { downloadDecoy } from "@/lib/api/tokens";
+import { getArtifactFields, isInertAwsKey } from "@/lib/token-display";
+import type { Token, TokenTypeInfo } from "@/lib/api/types";
+import { TokenTypeIcon } from "@/components/shared/token-type-icon";
 
-/**
- * Builds a file client-side and triggers a save-as, entirely in the browser.
- *
- * This is the mock layer's actual download mechanism — see the extended note
- * in PROJECT_SPEC.md and docs/architecture/mock-api-contract.md on why
- * `DeployTokenResponse.downloadUrl` doesn't exist: a Route Handler can't see
- * state that only ever lived in this browser tab, since `deployToken()` runs
- * client-side. This only works once, right now, from data already in hand —
- * which is exactly what's needed here.
- */
-function downloadTextFile(fileName: string, content: string) {
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
-interface StepResultProps {
-  result: DeployTokenResponse;
+export function StepResult({
+  token,
+  info,
+  onDeployAnother,
+}: {
+  token: Token;
+  info?: TokenTypeInfo;
   onDeployAnother: () => void;
-}
+}) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const fields = getArtifactFields(token);
 
-export function StepResult({ result, onDeployAnother }: StepResultProps) {
-  const [copied, setCopied] = useState(false);
-  const { token, snippet } = result;
-  const { label: typeLabel, icon: TypeIcon } = TOKEN_TYPE_META[token.type];
-
-  async function handleCopy() {
+  async function copy(label: string, value: string) {
     try {
-      await navigator.clipboard.writeText(snippet);
-      setCopied(true);
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
       toast.success("Copied to clipboard");
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(null), 2000);
     } catch {
-      toast.error("Couldn't copy — select and copy the text manually.");
+      toast.error("Couldn't copy — select and copy manually.");
     }
   }
 
-  function handleDownload() {
-    if (token.metadata.type !== "decoy-file") return;
-    downloadTextFile(token.metadata.fileName, snippet);
-    toast.success(`Downloaded ${token.metadata.fileName}`);
+  async function handleDownload() {
+    try {
+      const blob = await downloadDecoy(token);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = token.artifacts.filename ?? "decoy.txt";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success(`Downloaded ${token.artifacts.filename ?? "decoy file"}`);
+    } catch {
+      toast.error("Couldn't download the decoy file.");
+    }
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-lg border border-emerald-600/30 bg-emerald-500/5 p-4 dark:border-emerald-400/30 dark:bg-emerald-500/10">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-emerald-600/10 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-400">
+      <div className="border-signal/30 bg-signal-muted flex items-center gap-3 rounded-lg border p-4">
+        <span className="bg-signal/10 text-signal flex size-9 shrink-0 items-center justify-center rounded-md">
           <ShieldPlus className="size-4" />
-        </div>
-        <div className="flex flex-col">
-          <span className="text-sm font-medium">{token.name} is deployed</span>
+        </span>
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-medium">{token.name} is deployed</span>
           <span className="text-muted-foreground text-xs">
             Plant it now, then check the dashboard once it&apos;s in place.
           </span>
@@ -75,34 +68,60 @@ export function StepResult({ result, onDeployAnother }: StepResultProps) {
         <StatusBadge status={token.status} />
       </div>
 
+      {isInertAwsKey(token) && (
+        <div className="border-severity-warning/40 bg-severity-warning/10 flex items-start gap-2 rounded-lg border p-3 text-sm">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
+          <span>
+            <strong className="font-medium">Simulated key.</strong> It looks real, but AWS has
+            never heard of it — this token cannot fire.
+          </span>
+        </div>
+      )}
+
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <TypeIcon className="text-muted-foreground size-4" />
-            {typeLabel} — {token.metadata.type === "decoy-file" ? token.metadata.fileName : "artifact to plant"}
+          <CardTitle className="eyebrow flex items-center gap-2">
+            <TokenTypeIcon type={token.type} className="text-muted-foreground size-4" />
+            {info?.label ?? "The bait"}
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <pre className="bg-muted overflow-x-auto rounded-md p-3 font-mono text-xs whitespace-pre-wrap">
-            {snippet}
-          </pre>
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
-              {copied ? <Check /> : <Copy />}
-              {copied ? "Copied" : "Copy"}
-            </Button>
-            {token.metadata.type === "decoy-file" && (
-              <Button type="button" variant="outline" size="sm" onClick={handleDownload}>
-                <Download />
-                Download {token.metadata.fileName}
-              </Button>
-            )}
-          </div>
-          {token.metadata.type === "decoy-file" && (
-            <p className="text-muted-foreground text-xs">
-              Download this now — the file only exists in this browser tab and can&apos;t be
-              re-downloaded later from the dashboard.
+        <CardContent className="flex flex-col gap-4">
+          {token.artifacts.deploy_hint && (
+            <p className="text-muted-foreground border-l-2 pl-3 text-sm leading-relaxed">
+              {token.artifacts.deploy_hint}
             </p>
+          )}
+
+          {fields.map((field) => (
+            <div key={field.label} className="flex flex-col gap-1.5">
+              <span className="text-muted-foreground text-xs capitalize">
+                {field.label}
+                {field.sensitive && (
+                  // A real HMAC key for the user's own application, unlike the
+                  // bait, which is meant to be read.
+                  <span className="ml-2 text-[11px]">— store this now, it is a real secret</span>
+                )}
+              </span>
+              <pre className="bg-muted max-h-48 overflow-auto rounded-md p-3 font-mono text-xs whitespace-pre-wrap">
+                {field.value}
+              </pre>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-fit"
+                onClick={() => copy(field.label, field.value)}
+              >
+                {copied === field.label ? <Check /> : <Copy />}
+                {copied === field.label ? "Copied" : "Copy"}
+              </Button>
+            </div>
+          ))}
+
+          {token.type === "decoy_file" && (
+            <Button variant="outline" size="sm" className="w-fit" onClick={handleDownload}>
+              <Download />
+              Download {token.artifacts.filename ?? "decoy file"}
+            </Button>
           )}
         </CardContent>
       </Card>
@@ -111,7 +130,7 @@ export function StepResult({ result, onDeployAnother }: StepResultProps) {
         <Button type="button" variant="outline" onClick={onDeployAnother}>
           Deploy another
         </Button>
-        <Link href={`/tokens/${token.id}`} className={buttonVariants()}>
+        <Link href={`/tokens/${token.token_id}`} className={buttonVariants()}>
           View token
         </Link>
       </div>

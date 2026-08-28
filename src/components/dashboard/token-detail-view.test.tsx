@@ -3,36 +3,56 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 
 import { renderWithQueryClient } from "@/test/render-with-query-client";
-import { setCurrentMockUserId } from "@/lib/mocks/current-user";
-import { resetMockStore } from "@/lib/mocks/seed";
+import { resetMockStore } from "@/lib/mocks/mock-api";
 
 import { TokenDetailView } from "./token-detail-view";
 
+const AWS_KEY = "tkn_79f8f3ed27f841f1"; // armed, aws_keys, simulated mode
+const DB_ROW = "tkn_9adc02b1c9464d05"; // armed, db_row
+
 beforeEach(() => {
   resetMockStore();
-  setCurrentMockUserId("usr_demo");
 });
 
 describe("TokenDetailView", () => {
-  it("renders the token's name, status, and type-specific metadata fields", async () => {
-    renderWithQueryClient(<TokenDetailView tokenId="tok_a71f03" />);
+  it("renders the token's name, status, and type-specific artifact fields", async () => {
+    renderWithQueryClient(<TokenDetailView tokenId={AWS_KEY} />);
 
-    expect(await screen.findByText("Finance S3 decoy key")).toBeInTheDocument();
-    expect(screen.getByText("Triggered")).toBeInTheDocument();
-    // aws-access-key metadata fields, flattened by getMetadataFields.
-    expect(screen.getByText("AKIA-TW7X2QMD-DECOY41")).toBeInTheDocument();
+    expect(await screen.findByText("Break-glass AWS key")).toBeInTheDocument();
+    expect(screen.getByText("Armed")).toBeInTheDocument();
+    // artifacts bag, flattened by getArtifactFields.
+    expect(screen.getByText("AKIA-XVNR3OB5-DECOY44")).toBeInTheDocument();
     expect(screen.getByText("us-east-1")).toBeInTheDocument();
   });
 
-  it("renders a per-field database row preview, not a JSON blob", async () => {
-    renderWithQueryClient(<TokenDetailView tokenId="tok_c40d7a" />);
+  /**
+   * A simulated AWS key looks real but AWS has never heard of it, so it can
+   * never fire. A token that silently cannot work is worse than no token —
+   * the detail page has to say so.
+   */
+  it("warns that a simulated AWS key can never fire", async () => {
+    renderWithQueryClient(<TokenDetailView tokenId={AWS_KEY} />);
+    await screen.findByText("Break-glass AWS key");
 
-    expect(await screen.findByText("customers.billing_contacts honeyrow")).toBeInTheDocument();
-    expect(screen.getByText("m.delacroix-webb@northgate-holdings.example")).toBeInTheDocument();
+    expect(screen.getByText("This key is simulated.")).toBeInTheDocument();
+    expect(screen.getByText(/cannot fire/i)).toBeInTheDocument();
   });
 
+  it("renders per-field artifacts for a database row, not a JSON blob", async () => {
+    renderWithQueryClient(<TokenDetailView tokenId={DB_ROW} />);
+
+    expect(await screen.findByText("prod.users honeyrow")).toBeInTheDocument();
+    expect(screen.getByText("l.chen.xxxernoilvc38j7vwlfmlryv@localhost")).toBeInTheDocument();
+    expect(screen.getByText("users")).toBeInTheDocument();
+  });
+
+  /**
+   * The backend answers 404 for both "no such token" and "not yours", so the
+   * UI can't distinguish them either — and must not try. Ownership scoping
+   * lives in the server's owner_id filter, not here.
+   */
   it("shows a not-found state, with no disable/re-arm action, for an unknown id", async () => {
-    renderWithQueryClient(<TokenDetailView tokenId="tok_does_not_exist" />);
+    renderWithQueryClient(<TokenDetailView tokenId="tkn_does_not_exist" />);
 
     expect(await screen.findByText("Token not found")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /disable|re-arm/i })).not.toBeInTheDocument();
@@ -40,13 +60,5 @@ describe("TokenDetailView", () => {
       "href",
       "/dashboard",
     );
-  });
-
-  it("shows a not-found state for a token owned by another user", async () => {
-    setCurrentMockUserId("usr_second");
-
-    renderWithQueryClient(<TokenDetailView tokenId="tok_a71f03" />); // belongs to usr_demo
-
-    expect(await screen.findByText("Token not found")).toBeInTheDocument();
   });
 });

@@ -1,35 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { clusterEventsByLocation, markerRadius } from "./event-map";
-import type { EventSeverity, TriggerEvent } from "@/lib/api/types";
+import { geo, makeEvent, NO_GEO } from "@/test/factories";
 
-function event(
-  id: string,
-  severity: EventSeverity,
-  lat: number,
-  lng: number,
-  sourceIp = "1.2.3.4",
-  timestamp = "2026-08-01T00:00:00Z",
-): TriggerEvent {
-  return {
-    id,
-    tokenId: "tok_x",
-    tokenType: "api-endpoint",
-    timestamp,
-    sourceIp,
-    geolocation: { country: "Testland", countryCode: "TL", city: "Testville", lat, lng },
-    userAgent: "curl/8.9.1",
-    alertsSent: ["email"],
-    severity,
-  };
-}
+import { clusterEventsByLocation, markerRadius } from "./event-map";
 
 describe("clusterEventsByLocation", () => {
   it("groups events at the same coordinates into one marker", () => {
-    const clusters = clusterEventsByLocation([
-      event("a", "info", 52.3676, 4.9041),
-      event("b", "info", 52.3676, 4.9041),
-      event("c", "info", 50.1109, 8.6821),
+    const { clusters } = clusterEventsByLocation([
+      makeEvent({ event_id: "a", geo: geo({ lat: 52.3676, lon: 4.9041 }) }),
+      makeEvent({ event_id: "b", geo: geo({ lat: 52.3676, lon: 4.9041 }) }),
+      makeEvent({ event_id: "c", geo: geo({ lat: 50.1109, lon: 8.6821 }) }),
     ]);
 
     expect(clusters).toHaveLength(2);
@@ -37,89 +17,86 @@ describe("clusterEventsByLocation", () => {
   });
 
   /**
-   * Escalate, never de-escalate: a location that produced one critical event
-   * stays critical on the map even if quieter events followed. Showing it as
-   * "info" because the most recent event was benign would hide the worst
-   * thing that happened there.
+   * The backend returns an all-null Geo object (not null) whenever the
+   * provider is off or the source is private. Plotting those at 0,0 would put
+   * a cluster of fake markers in the Gulf of Guinea, so they're excluded and
+   * counted instead — the UI says how many couldn't be placed.
    */
-  it("takes the most severe severity seen at a location, regardless of order", () => {
-    const criticalFirst = clusterEventsByLocation([
-      event("a", "critical", 1, 1),
-      event("b", "info", 1, 1),
-    ]);
-    const criticalLast = clusterEventsByLocation([
-      event("a", "info", 1, 1),
-      event("b", "critical", 1, 1),
+  it("excludes events with no usable location and counts them", () => {
+    const { clusters, withoutLocation } = clusterEventsByLocation([
+      makeEvent({ event_id: "a", geo: geo() }),
+      makeEvent({ event_id: "b", geo: NO_GEO }),
+      makeEvent({ event_id: "c", geo: NO_GEO }),
     ]);
 
-    expect(criticalFirst[0].topSeverity).toBe("critical");
-    expect(criticalLast[0].topSeverity).toBe("critical");
+    expect(clusters).toHaveLength(1);
+    expect(withoutLocation).toBe(2);
   });
 
-  it("prefers warning over info but yields to critical", () => {
-    const clusters = clusterEventsByLocation([
-      event("a", "info", 1, 1),
-      event("b", "warning", 1, 1),
+  it("treats a partially-null geo without coordinates as unlocatable", () => {
+    const { clusters, withoutLocation } = clusterEventsByLocation([
+      makeEvent({ geo: geo({ lat: null, lon: null, country: "Germany" }) }),
     ]);
-    expect(clusters[0].topSeverity).toBe("warning");
+
+    expect(clusters).toHaveLength(0);
+    expect(withoutLocation).toBe(1);
+  });
+
+  /**
+   * Escalate, never de-escalate: a location that produced one critical event
+   * stays critical even if quieter events followed. Showing it as low because
+   * the newest event was benign would hide the worst thing that happened.
+   */
+  it("keeps the worst severity band seen at a location, in either order", () => {
+    const worstFirst = clusterEventsByLocation([
+      makeEvent({ event_id: "a", severity: 95 }),
+      makeEvent({ event_id: "b", severity: 10 }),
+    ]);
+    const worstLast = clusterEventsByLocation([
+      makeEvent({ event_id: "a", severity: 10 }),
+      makeEvent({ event_id: "b", severity: 95 }),
+    ]);
+
+    expect(worstFirst.clusters[0].topBand).toBe("critical");
+    expect(worstLast.clusters[0].topBand).toBe("critical");
+    expect(worstLast.clusters[0].maxSeverity).toBe(95);
   });
 
   it("collects distinct source IPs without duplicates", () => {
-    const clusters = clusterEventsByLocation([
-      event("a", "info", 1, 1, "1.1.1.1"),
-      event("b", "info", 1, 1, "1.1.1.1"),
-      event("c", "info", 1, 1, "2.2.2.2"),
+    const { clusters } = clusterEventsByLocation([
+      makeEvent({ event_id: "a", source_ip: "1.1.1.1" }),
+      makeEvent({ event_id: "b", source_ip: "1.1.1.1" }),
+      makeEvent({ event_id: "c", source_ip: "2.2.2.2" }),
     ]);
 
     expect(clusters[0].sourceIps).toEqual(["1.1.1.1", "2.2.2.2"]);
   });
 
   it("tracks the latest timestamp at each location", () => {
-    const clusters = clusterEventsByLocation([
-      event("a", "info", 1, 1, "1.1.1.1", "2026-08-01T00:00:00Z"),
-      event("b", "info", 1, 1, "1.1.1.1", "2026-08-20T00:00:00Z"),
-      event("c", "info", 1, 1, "1.1.1.1", "2026-08-10T00:00:00Z"),
+    const { clusters } = clusterEventsByLocation([
+      makeEvent({ event_id: "a", ts: 1000 }),
+      makeEvent({ event_id: "b", ts: 3000 }),
+      makeEvent({ event_id: "c", ts: 2000 }),
     ]);
 
-    expect(clusters[0].latestTimestamp).toBe("2026-08-20T00:00:00Z");
+    expect(clusters[0].latestTs).toBe(3000);
   });
 
-  /**
-   * Keyed on coordinates, not city name — two different places can share a
-   * name, and coordinates are what actually position the marker.
-   */
-  it("keeps same-named cities at different coordinates separate", () => {
-    const a = event("a", "info", 32.7767, -96.797);
-    const b = event("b", "info", 51.5074, -0.1278);
-    expect(clusterEventsByLocation([a, b])).toHaveLength(2);
-  });
-
-  it("returns an empty array for no events", () => {
-    expect(clusterEventsByLocation([])).toEqual([]);
+  it("returns nothing for no events", () => {
+    expect(clusterEventsByLocation([])).toEqual({ clusters: [], withoutLocation: 0 });
   });
 });
 
 describe("markerRadius", () => {
   /**
-   * Area-proportional (sqrt), not radius-proportional. Scaling the radius
-   * linearly would make a 4-event location look 4x heavier than a 1-event
-   * one when it's really 16x the area — a classic overstatement.
+   * Area-proportional (sqrt), not radius-proportional: scaling the radius
+   * linearly would make a 4-event location look 4x heavier than a 1-event one
+   * when it is really 16x the area.
    */
   it("scales with the square root of count, so area tracks volume", () => {
-    // Compare the scaled portion only (radius above the 5px floor). If this
-    // were radius-proportional, 4x the events would give 4x this value; it
-    // should give 2x, so the marker's *area* is what quadruples.
     const scaled = (count: number) => markerRadius(count) - 5;
-
     expect(scaled(4) / scaled(1)).toBeCloseTo(2, 5);
     expect(scaled(16) / scaled(1)).toBeCloseTo(4, 5);
-  });
-
-  it("grows less per additional event as the count rises", () => {
-    const perEvent = (from: number, to: number) =>
-      (markerRadius(to) - markerRadius(from)) / (to - from);
-
-    expect(perEvent(1, 4)).toBeGreaterThan(perEvent(4, 16));
   });
 
   it("stays within sensible pixel bounds even for a big cluster", () => {

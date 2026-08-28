@@ -5,14 +5,12 @@ import userEvent from "@testing-library/user-event";
 
 import { renderWithQueryClient } from "@/test/render-with-query-client";
 import { getToken } from "@/lib/api/tokens";
-import { setCurrentMockUserId } from "@/lib/mocks/current-user";
-import { resetMockStore } from "@/lib/mocks/seed";
+import { resetMockStore } from "@/lib/mocks/mock-api";
 
 import { TokenStatusAction } from "./token-status-action";
 
 beforeEach(() => {
   resetMockStore();
-  setCurrentMockUserId("usr_demo");
 });
 
 /**
@@ -25,7 +23,7 @@ beforeEach(() => {
 describe("TokenStatusAction — disable/re-arm", () => {
   it("disables an armed token after confirming", async () => {
     const user = userEvent.setup();
-    const { token } = await getToken("tok_5b2e91"); // seeded as armed
+    const token = await getToken("tkn_79f8f3ed27f841f1"); // seeded as armed
     expect(token.status).toBe("armed");
 
     renderWithQueryClient(<TokenStatusAction token={token} />);
@@ -46,13 +44,13 @@ describe("TokenStatusAction — disable/re-arm", () => {
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
     );
 
-    const { token: reread } = await getToken("tok_5b2e91");
+    const reread = await getToken("tkn_79f8f3ed27f841f1");
     expect(reread.status).toBe("disabled");
   });
 
   it("re-arms a disabled token after confirming", async () => {
     const user = userEvent.setup();
-    const { token } = await getToken("tok_16bd42"); // seeded as disabled
+    const token = await getToken("tkn_d298fefb2b7e4688"); // seeded as disabled
     expect(token.status).toBe("disabled");
 
     renderWithQueryClient(<TokenStatusAction token={token} />);
@@ -72,13 +70,13 @@ describe("TokenStatusAction — disable/re-arm", () => {
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
     );
 
-    const { token: reread } = await getToken("tok_16bd42");
+    const reread = await getToken("tkn_d298fefb2b7e4688");
     expect(reread.status).toBe("armed");
   });
 
   it("does not change status when the dialog is cancelled", async () => {
     const user = userEvent.setup();
-    const { token } = await getToken("tok_5b2e91");
+    const token = await getToken("tkn_79f8f3ed27f841f1");
 
     renderWithQueryClient(<TokenStatusAction token={token} />);
 
@@ -94,7 +92,7 @@ describe("TokenStatusAction — disable/re-arm", () => {
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
     );
 
-    const { token: reread } = await getToken("tok_5b2e91");
+    const reread = await getToken("tkn_79f8f3ed27f841f1");
     expect(reread.status).toBe("armed");
   });
 });

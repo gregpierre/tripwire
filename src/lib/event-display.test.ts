@@ -1,96 +1,129 @@
 import { describe, expect, it } from "vitest";
 
+import { geo, makeEvent, NO_GEO } from "@/test/factories";
+
 import {
+  clientLabel,
+  evidenceSummary,
+  formatLocation,
   formatRelativeTime,
-  isAutomatedAgent,
-  SEVERITY_ORDER,
-  shortenUserAgent,
+  hasLocation,
+  isAutomatedClient,
+  isBenign,
+  severityBand,
+  severityLabel,
 } from "./event-display";
 
-describe("shortenUserAgent", () => {
+describe("severityBand", () => {
+  /** Thresholds match the bands the backend uses in its own alert text. */
   it.each([
-    ["aws-cli/2.17.32 Python/3.12.4 Linux/6.8.0 exec-env/CloudShell", "aws-cli 2.17.32"],
-    ["Boto3/1.35.14 Python/3.11.9 Linux/5.15.0", "Boto3 1.35.14"],
-    ["python-requests/2.32.3", "python-requests 2.32.3"],
-    ["curl/8.9.1", "curl 8.9.1"],
-    ["sqlmap/1.8.9#stable (https://sqlmap.org)", "sqlmap 1.8.9"],
-    ["Nmap Scripting Engine; https://nmap.org/book/nse.html", "Nmap NSE"],
-    ["psql/16.2", "psql 16.2"],
-  ])("condenses tool UA %j", (input, expected) => {
-    expect(shortenUserAgent(input)).toBe(expected);
+    [100, "critical"], [80, "critical"],
+    [79, "high"], [60, "high"],
+    [59, "medium"], [40, "medium"],
+    [39, "low"], [0, "low"],
+  ])("maps %i to %s", (score, band) => {
+    expect(severityBand(score)).toBe(band);
   });
 
-  it("condenses browser UAs to name and major version", () => {
-    expect(
-      shortenUserAgent(
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-      ),
-    ).toBe("Chrome 128");
-    expect(shortenUserAgent("Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/130.0")).toBe(
-      "Firefox 130",
-    );
-  });
-
-  it("names the Office application, since which app opened a decoy matters", () => {
-    expect(
-      shortenUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Microsoft Office/16.0 (Word)"),
-    ).toBe("MS Word");
-    expect(
-      shortenUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Microsoft Office/16.0 (Excel)"),
-    ).toBe("MS Excel");
-  });
-
-  it("truncates an unrecognized long UA rather than blowing out the column", () => {
-    const weird = "SomeUnknownAgent/1.0 ".repeat(10);
-    const result = shortenUserAgent(weird);
-    expect(result.length).toBeLessThanOrEqual(33);
-    expect(result.endsWith("…")).toBe(true);
-  });
-
-  it("leaves a short unrecognized UA alone", () => {
-    expect(shortenUserAgent("weird-bot")).toBe("weird-bot");
+  it("shows the raw score alongside the band, since reasons argue for the number", () => {
+    expect(severityLabel(92)).toBe("Critical · 92");
   });
 });
 
-describe("isAutomatedAgent", () => {
+describe("isBenign", () => {
   /**
-   * This drives a visible marker in the feed, and the distinction is real:
-   * a person opening a decoy file is ambiguous (could be a colleague), but
-   * sqlmap hitting a honeyrow is not.
+   * Only suspect and scanner deserve prominence. The rest are noise the
+   * system caught on purpose — de-emphasised, never hidden.
    */
-  it.each(["aws-cli/2.17.32", "Boto3/1.35.14", "python-requests/2.32.3", "curl/8.9.1", "sqlmap/1.8.9", "psql/16.2", "Nmap Scripting Engine"])(
-    "flags %j as a tool",
-    (ua) => {
-      expect(isAutomatedAgent(ua)).toBe(true);
-    },
+  it.each([["crawler"], ["link_preview"], ["self_test"]] as const)(
+    "treats %s as benign",
+    (c) => expect(isBenign(c)).toBe(true),
   );
 
-  it.each([
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (X11; Linux x86_64) Firefox/130.0",
-    "Mozilla/5.0 (Windows NT 10.0) Microsoft Office/16.0 (Word)",
-  ])("does not flag browser UA %j", (ua) => {
-    expect(isAutomatedAgent(ua)).toBe(false);
+  it.each([["suspect"], ["scanner"]] as const)("treats %s as signal", (c) =>
+    expect(isBenign(c)).toBe(false),
+  );
+});
+
+describe("geolocation", () => {
+  it("recognises a usable location", () => {
+    expect(hasLocation(geo())).toBe(true);
+  });
+
+  /** All-null Geo is an object, so a truthiness check alone is not enough. */
+  it("rejects an all-null geo object", () => {
+    expect(hasLocation(NO_GEO)).toBe(false);
+    expect(hasLocation(null)).toBe(false);
+  });
+
+  it("rejects a geo with country but no coordinates", () => {
+    expect(hasLocation(geo({ lat: null, lon: null }))).toBe(false);
+  });
+
+  it("formats what it has, and says so when it has nothing", () => {
+    expect(formatLocation(geo())).toBe("Frankfurt, Germany");
+    expect(formatLocation(geo({ city: null }))).toBe("Germany");
+    expect(formatLocation(NO_GEO)).toBe("Unknown location");
+  });
+});
+
+describe("client parsing", () => {
+  /** Prefer the backend's parse over re-parsing the UA string here. */
+  it("uses the backend's parsed client when present", () => {
+    const event = makeEvent({
+      user_agent: "aws-cli/2.15.30 Python/3.11.6 Linux/6.1",
+      evidence: { client: { kind: "tool", client: "aws-cli" } },
+    });
+    expect(clientLabel(event)).toBe("aws-cli");
+    expect(isAutomatedClient(event)).toBe(true);
+  });
+
+  it("falls back to a trimmed user agent when the backend didn't parse one", () => {
+    const event = makeEvent({ user_agent: "x".repeat(60), evidence: {} });
+    expect(clientLabel(event).length).toBeLessThanOrEqual(33);
+    expect(isAutomatedClient(event)).toBe(false);
+  });
+
+  it("does not flag a browser as automated", () => {
+    expect(
+      isAutomatedClient(makeEvent({ evidence: { client: { kind: "browser", client: "firefox" } } })),
+    ).toBe(false);
+  });
+});
+
+describe("evidenceSummary", () => {
+  it("summarises an http request", () => {
+    expect(evidenceSummary({ method: "POST", path: "/v1/admin" })).toBe("POST /v1/admin");
+  });
+
+  it("summarises a cloudtrail call with its error code", () => {
+    expect(evidenceSummary({ event_name: "GetCallerIdentity", error_code: "AccessDenied" }))
+      .toBe("GetCallerIdentity (AccessDenied)");
+  });
+
+  it("summarises dns and email vectors", () => {
+    expect(evidenceSummary({ query_name: "abc.example.com" })).toBe("DNS abc.example.com");
+    expect(evidenceSummary({ mail_from: "a@b.example" })).toBe("mail from a@b.example");
+  });
+
+  it("returns null when there is nothing to summarise", () => {
+    expect(evidenceSummary({})).toBeNull();
+    expect(evidenceSummary(undefined)).toBeNull();
   });
 });
 
 describe("formatRelativeTime", () => {
-  const now = new Date("2026-08-27T12:00:00Z");
+  const now = new Date("2026-08-28T12:00:00Z");
+  const at = (iso: string) => new Date(iso).getTime() / 1000;
 
   it.each([
-    ["2026-08-27T11:59:30Z", /second/],
-    ["2026-08-27T11:30:00Z", /minute/],
-    ["2026-08-27T09:00:00Z", /hour/],
-    ["2026-08-25T12:00:00Z", /day/],
-    ["2026-08-10T12:00:00Z", /week/],
+    ["2026-08-28T11:59:30Z", /second/],
+    ["2026-08-28T11:30:00Z", /minute/],
+    ["2026-08-28T09:00:00Z", /hour/],
+    ["2026-08-26T12:00:00Z", /day/],
+    ["2026-08-11T12:00:00Z", /week/],
     ["2026-06-01T12:00:00Z", /month/],
-  ])("describes %j with the right unit", (iso, pattern) => {
-    expect(formatRelativeTime(iso, now)).toMatch(pattern);
-  });
-});
-
-describe("SEVERITY_ORDER", () => {
-  it("runs most- to least-urgent, so legends and filters agree", () => {
-    expect(SEVERITY_ORDER).toEqual(["critical", "warning", "info"]);
+  ])("describes %s with the right unit", (iso, pattern) => {
+    expect(formatRelativeTime(at(iso), now)).toMatch(pattern);
   });
 });
