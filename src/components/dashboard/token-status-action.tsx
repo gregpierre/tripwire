@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { useUpdateTokenStatus } from "@/hooks/use-tokens";
+import { useUpdateToken } from "@/hooks/use-tokens";
 import type { Token } from "@/lib/api/types";
 
 /**
@@ -26,7 +26,7 @@ import type { Token } from "@/lib/api/types";
  */
 export function TokenStatusAction({ token }: { token: Token }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const updateStatus = useUpdateTokenStatus();
+  const updateStatus = useUpdateToken();
 
   const nextAction = token.status === "disabled" ? "re-arm" : "disable";
 
@@ -39,7 +39,7 @@ export function TokenStatusAction({ token }: { token: Token }) {
     setConfirmOpen(false);
 
     updateStatus.mutate(
-      { id: token.id, status: nextStatus },
+      { id: token.token_id, patch: { status: nextStatus } },
       {
         onSuccess: () => {
           toast.success(

@@ -4,8 +4,7 @@ import { CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
 
-import { SEVERITY_META } from "@/lib/event-display";
-import { formatRelativeTime } from "@/lib/event-display";
+import { SEVERITY_META, formatRelativeTime } from "@/lib/event-display";
 import { clusterEventsByLocation, markerRadius } from "@/lib/event-map";
 import type { TriggerEvent } from "@/lib/api/types";
 
@@ -22,7 +21,7 @@ import type { TriggerEvent } from "@/lib/api/types";
  * colour and volume by area at the same time.
  */
 export function EventMapInner({ events }: { events: TriggerEvent[] }) {
-  const clusters = clusterEventsByLocation(events);
+  const { clusters } = clusterEventsByLocation(events);
 
   return (
     <MapContainer
@@ -43,11 +42,11 @@ export function EventMapInner({ events }: { events: TriggerEvent[] }) {
       />
 
       {clusters.map((cluster) => {
-        const color = SEVERITY_META[cluster.topSeverity].chartColor;
+        const color = SEVERITY_META[cluster.topBand].chartColor;
         return (
           <CircleMarker
             key={cluster.key}
-            center={[cluster.lat, cluster.lng]}
+            center={[cluster.lat, cluster.lon]}
             radius={markerRadius(cluster.count)}
             pathOptions={{
               color,
@@ -59,17 +58,17 @@ export function EventMapInner({ events }: { events: TriggerEvent[] }) {
             <Tooltip direction="top" offset={[0, -4]}>
               <div className="flex flex-col gap-0.5 text-xs">
                 <span className="font-medium">
-                  {cluster.city}, {cluster.countryCode}
+                  {cluster.city ?? "Unknown"}{cluster.country ? `, ${cluster.country}` : ""}
                 </span>
                 <span>
                   {cluster.count} {cluster.count === 1 ? "trigger" : "triggers"} ·{" "}
-                  {SEVERITY_META[cluster.topSeverity].label}
+                  {SEVERITY_META[cluster.topBand].label}
                 </span>
                 <span className="font-mono text-[11px] opacity-80">
                   {cluster.sourceIps.slice(0, 2).join(", ")}
                   {cluster.sourceIps.length > 2 && ` +${cluster.sourceIps.length - 2}`}
                 </span>
-                <span className="opacity-70">{formatRelativeTime(cluster.latestTimestamp)}</span>
+                <span className="opacity-70">{formatRelativeTime(cluster.latestTs)}</span>
               </div>
             </Tooltip>
           </CircleMarker>

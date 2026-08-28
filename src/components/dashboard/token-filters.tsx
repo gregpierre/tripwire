@@ -9,18 +9,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TOKEN_TYPE_META } from "@/lib/token-display";
-import type { TokenStatus, TokenType } from "@/lib/api/types";
+import { tokenTypeLabel } from "@/lib/token-display";
+import type { TokenStatus, TokenTypesResponse } from "@/lib/api/types";
 
 export interface TokenFiltersState {
   status: TokenStatus | "all";
-  type: TokenType | "all";
+  type: string;
   search: string;
 }
 
 interface TokenFiltersProps {
   value: TokenFiltersState;
   onChange: (next: TokenFiltersState) => void;
+  /**
+   * Type options come from GET /api/token-types rather than a hardcoded list,
+   * so a type the backend adds shows up here without a frontend change.
+   */
+  catalogue?: TokenTypesResponse;
 }
 
 const STATUS_TABS: { value: TokenFiltersState["status"]; label: string }[] = [
@@ -30,7 +35,9 @@ const STATUS_TABS: { value: TokenFiltersState["status"]; label: string }[] = [
   { value: "disabled", label: "Disabled" },
 ];
 
-export function TokenFilters({ value, onChange }: TokenFiltersProps) {
+export function TokenFilters({ value, onChange, catalogue }: TokenFiltersProps) {
+  const types = Object.keys(catalogue?.types ?? {});
+
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <Tabs
@@ -51,27 +58,19 @@ export function TokenFilters({ value, onChange }: TokenFiltersProps) {
       <div className="flex gap-2">
         <Select
           value={value.type}
-          onValueChange={(type) =>
-            onChange({ ...value, type: type as TokenFiltersState["type"] })
-          }
+          onValueChange={(type) => type && onChange({ ...value, type })}
         >
-          <SelectTrigger className="w-[180px]" aria-label="Token type">
-            {/*
-              Base UI's SelectValue shows the raw value unless given a
-              function child to format it — without this the trigger reads
-              "aws-access-key" instead of "AWS access key".
-            */}
+          <SelectTrigger className="w-[190px]" aria-label="Token type">
+            {/* Base UI renders the raw value unless given a function child. */}
             <SelectValue placeholder="All types">
-              {(value: TokenFiltersState["type"]) =>
-                value === "all" ? "All types" : (TOKEN_TYPE_META[value]?.label ?? value)
-              }
+              {(v: string) => (v === "all" ? "All types" : tokenTypeLabel(v, catalogue))}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All types</SelectItem>
-            {Object.entries(TOKEN_TYPE_META).map(([type, meta]) => (
+            {types.map((type) => (
               <SelectItem key={type} value={type}>
-                {meta.label}
+                {tokenTypeLabel(type, catalogue)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -79,11 +78,11 @@ export function TokenFilters({ value, onChange }: TokenFiltersProps) {
 
         <Input
           type="search"
-          aria-label="Search tokens by name"
-          placeholder="Search by name…"
+          aria-label="Search tokens by name or placement"
+          placeholder="Search name or placement…"
           value={value.search}
           onChange={(e) => onChange({ ...value, search: e.target.value })}
-          className="w-[200px]"
+          className="w-[220px]"
         />
       </div>
     </div>

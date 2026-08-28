@@ -2,18 +2,18 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { getEvents } from "@/lib/api/events";
-import type { GetEventsParams } from "@/lib/api/types";
+import { listEvents } from "@/lib/api/events";
+import type { ListEventsParams } from "@/lib/api/types";
 
 export const eventKeys = {
   all: ["events"] as const,
   lists: () => [...eventKeys.all, "list"] as const,
-  list: (params: GetEventsParams) => [...eventKeys.lists(), params] as const,
+  list: (params: ListEventsParams) => [...eventKeys.lists(), params] as const,
 };
 
-export function useEvents(params: GetEventsParams = {}) {
+export function useEvents(params: ListEventsParams = {}) {
   return useQuery({
     queryKey: eventKeys.list(params),
-    queryFn: () => getEvents(params),
+    queryFn: () => listEvents(params),
   });
 }

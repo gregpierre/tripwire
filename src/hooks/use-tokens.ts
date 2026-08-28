@@ -2,33 +2,40 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { deployToken, getToken, getTokens, updateTokenStatus } from "@/lib/api/tokens";
+import {
+  createToken,
+  deleteToken,
+  getToken,
+  getTokenTypes,
+  listTokens,
+  updateToken,
+} from "@/lib/api/tokens";
 import type {
-  DeployTokenRequest,
-  GetTokenResponse,
-  GetTokensParams,
-  GetTokensResponse,
-  TokenStatus,
+  CreateTokenRequest,
+  ListTokensParams,
+  ListTokensResponse,
+  Token,
+  UpdateTokenRequest,
 } from "@/lib/api/types";
 
 /**
- * Centralized query keys so a mutation can invalidate "every token list,
- * regardless of filters" (tokenKeys.all) as well as one specific detail view
- * (tokenKeys.detail(id)) without the two places having to agree on a string
- * by convention.
+ * Centralized query keys, so a mutation can invalidate "every token list"
+ * and one specific detail view without two places agreeing on a string by
+ * convention.
  */
 export const tokenKeys = {
   all: ["tokens"] as const,
   lists: () => [...tokenKeys.all, "list"] as const,
-  list: (params: GetTokensParams) => [...tokenKeys.lists(), params] as const,
+  list: (params: ListTokensParams) => [...tokenKeys.lists(), params] as const,
   details: () => [...tokenKeys.all, "detail"] as const,
   detail: (id: string) => [...tokenKeys.details(), id] as const,
+  types: () => ["token-types"] as const,
 };
 
-export function useTokens(params: GetTokensParams = {}) {
+export function useTokens(params: ListTokensParams = {}) {
   return useQuery({
     queryKey: tokenKeys.list(params),
-    queryFn: () => getTokens(params),
+    queryFn: () => listTokens(params),
   });
 }
 
@@ -39,60 +46,63 @@ export function useToken(id: string) {
   });
 }
 
-export function useDeployToken() {
+/**
+ * The token-type catalogue that drives the wizard.
+ *
+ * Served by the backend precisely so the wizard and the generator cannot
+ * drift apart, so it must never be hardcoded client-side. It changes about as
+ * often as a deploy, hence the long stale time.
+ */
+export function useTokenTypes() {
+  return useQuery({
+    queryKey: tokenKeys.types(),
+    queryFn: getTokenTypes,
+    staleTime: 60 * 60 * 1000,
+  });
+}
+
+export function useCreateToken() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (req: DeployTokenRequest) => deployToken(req),
+    mutationFn: (req: CreateTokenRequest) => createToken(req),
     onSuccess: () => {
-      // The new token needs to show up in every list view (dashboard,
-      // filtered or not) the moment the wizard finishes.
       queryClient.invalidateQueries({ queryKey: tokenKeys.lists() });
     },
   });
 }
 
 /**
- * Toggles a token between armed and disabled, optimistically.
+ * Updates a token, optimistically.
  *
- * This used to wait for the write and then invalidate everything, which meant
- * the user sat through two round trips before the badge changed — the write
- * itself, then a full list refetch. A status toggle is small, safe, and
- * trivially reversible, which is the textbook case for an optimistic update.
- *
- * The failure direction that matters: optimistically showing "Armed" when the
+ * The failure direction that matters: optimistically showing "armed" when the
  * write actually failed would tell someone a token is watching when it isn't.
- * That's why `onError` restores the exact previous cache rather than guessing,
- * and why the caller raises a loud error rather than a quiet one.
+ * `onError` restores the exact previous cache rather than guessing, and the
+ * caller raises a loud error.
  */
-export function useUpdateTokenStatus() {
+export function useUpdateToken() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: TokenStatus }) =>
-      updateTokenStatus(id, status),
+    mutationFn: ({ id, patch }: { id: string; patch: UpdateTokenRequest }) =>
+      updateToken(id, patch),
 
-    onMutate: async ({ id, status }) => {
-      // Stop any in-flight read from landing after us and clobbering the
-      // optimistic value with pre-mutation data.
+    onMutate: async ({ id, patch }) => {
+      // Stop an in-flight read landing after us with pre-mutation data.
       await queryClient.cancelQueries({ queryKey: tokenKeys.all });
-
-      // Snapshot every affected entry so a failure restores exactly what was
-      // there, rather than reconstructing an assumed previous state.
       const previous = queryClient.getQueriesData({ queryKey: tokenKeys.all });
 
-      queryClient.setQueriesData<GetTokensResponse>(
+      queryClient.setQueriesData<ListTokensResponse>(
         { queryKey: tokenKeys.lists() },
         (old) =>
           old && {
             ...old,
-            tokens: old.tokens.map((t) => (t.id === id ? { ...t, status } : t)),
+            tokens: old.tokens.map((t) => (t.token_id === id ? { ...t, ...patch } : t)),
           },
       );
-
-      queryClient.setQueryData<GetTokenResponse>(
+      queryClient.setQueryData<Token>(
         tokenKeys.detail(id),
-        (old) => old && { ...old, token: { ...old.token, status } },
+        (old) => old && { ...old, ...patch },
       );
 
       return { previous };
@@ -105,10 +115,17 @@ export function useUpdateTokenStatus() {
     },
 
     onSettled: () => {
-      // Refetch in the background, after the UI has already updated. This
-      // isn't for the status itself — it's because a *filtered* list (the
-      // "Armed" tab, say) should drop a token that no longer matches, and
-      // that's membership the client can't correctly decide on its own.
+      queryClient.invalidateQueries({ queryKey: tokenKeys.all });
+    },
+  });
+}
+
+export function useDeleteToken() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deleteToken(id),
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: tokenKeys.all });
     },
   });

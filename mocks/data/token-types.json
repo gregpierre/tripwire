@@ -1,0 +1,80 @@
+{
+  "types": {
+    "aws_keys": {
+      "label": "AWS access key",
+      "detects": "Someone using a credential they found in your environment.",
+      "vector": "cloudtrail",
+      "options": {
+        "region": "AWS region string to put in the credentials file"
+      }
+    },
+    "api_key": {
+      "label": "API key",
+      "detects": "A planted API key being replayed against the API it claims to belong to.",
+      "vector": "http",
+      "options": {
+        "prefix": "Key prefix, e.g. sk_live / gh_pat / xoxb"
+      }
+    },
+    "canary_url": {
+      "label": "Canary URL",
+      "detects": "Any request to a URL nobody legitimate should ever visit.",
+      "vector": "http",
+      "options": {}
+    },
+    "web_bug": {
+      "label": "Web bug (1x1 image)",
+      "detects": "A document or email being opened.",
+      "vector": "http",
+      "options": {}
+    },
+    "decoy_file": {
+      "label": "Decoy file",
+      "detects": "A planted file being opened, or the credentials inside it being used.",
+      "vector": "http",
+      "options": {
+        "format": {
+          "passwords_txt": "Drop on a file share, a desktop, or an S3 bucket. Fires when someone tries the VPN portal URL or the AWS key inside it.",
+          "dotenv": "Leave in a repo root or a deploy directory. Fires when the API key or database host inside it is used.",
+          "credentials_csv": "Looks like an HR/IT export. Fires when a listed account URL is opened or a listed honey address is mailed.",
+          "html_doc": "Fires the instant the document is opened in anything that loads remote images. Fastest signal of the file formats.",
+          "svg_image": "Fires when previewed in a browser or a viewer that resolves external image references.",
+          "kubeconfig": "Plant at ~/.kube/config on a jump box. The cluster API server address is the listener, so the first `kubectl get pods` fires it \u2014 and the user-agent tells you which client and version they ran.",
+          "git_credentials": "Plant in a home directory. Fires on the first `git clone` or `git fetch` against the fake internal host."
+        },
+        "filename": "Override the generated filename"
+      }
+    },
+    "db_row": {
+      "label": "Honey database row",
+      "detects": "A stolen database dump being used \u2014 someone mails the fake user or opens their profile URL.",
+      "vector": "http/email",
+      "options": {
+        "table": "Target table name",
+        "label": "Email local-part label"
+      }
+    },
+    "honey_email": {
+      "label": "Honey email address",
+      "detects": "Mail sent to an address that only exists inside your data.",
+      "vector": "email",
+      "options": {
+        "label": "Email local-part label, e.g. invoices"
+      }
+    },
+    "dns_token": {
+      "label": "DNS token",
+      "detects": "Resolution of a hostname that only your bait references. Works where egress HTTP is blocked.",
+      "vector": "dns",
+      "options": {}
+    },
+    "fake_endpoint": {
+      "label": "Fake endpoint in your own app",
+      "detects": "Someone probing a route that exists only as bait (e.g. /admin/backup.zip).",
+      "vector": "webhook",
+      "options": {
+        "path": "The decoy path you will add to your application"
+      }
+    }
+  }
+}

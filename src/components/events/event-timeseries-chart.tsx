@@ -10,9 +10,9 @@ import {
   YAxis,
 } from "recharts";
 
-import { SEVERITY_META, SEVERITY_ORDER } from "@/lib/event-display";
+import { SEVERITY_BANDS, SEVERITY_META } from "@/lib/event-display";
 import type { TimeseriesBucket } from "@/lib/event-timeseries";
-import type { EventSeverity } from "@/lib/api/types";
+import type { SeverityBand } from "@/lib/api/types";
 
 function formatAxisDate(dateKey: string): string {
   const [, month, day] = dateKey.split("-");
@@ -48,7 +48,7 @@ function ChartTooltip({
     <div className="bg-popover text-popover-foreground rounded-lg border p-2.5 text-xs shadow-md">
       <p className="mb-1.5 font-medium">{heading}</p>
       <ul className="flex flex-col gap-1">
-        {SEVERITY_ORDER.map((severity) => {
+        {SEVERITY_BANDS.map((severity) => {
           const item = payload.find((p) => p.dataKey === severity);
           if (!item?.value) return null;
           return (
@@ -79,7 +79,7 @@ export function EventTimeseriesChart({ data }: { data: TimeseriesBucket[] }) {
       {/* Legend is always present for >=2 series, so severity is never
           carried by colour alone. */}
       <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-        {SEVERITY_ORDER.map((severity) => (
+        {SEVERITY_BANDS.map((severity) => (
           <li key={severity} className="flex items-center gap-1.5 text-xs">
             <span
               aria-hidden
@@ -119,9 +119,9 @@ export function EventTimeseriesChart({ data }: { data: TimeseriesBucket[] }) {
               content={<ChartTooltip />}
               cursor={{ className: "fill-muted", opacity: 0.5 }}
             />
-            {/* Stack order matches SEVERITY_ORDER reversed so `critical` sits
+            {/* Stack order matches SEVERITY_BANDS reversed so `critical` sits
                 on top of the stack, where it reads first. */}
-            {[...SEVERITY_ORDER].reverse().map((severity: EventSeverity) => (
+            {[...SEVERITY_BANDS].reverse().map((severity: SeverityBand) => (
               <Bar
                 key={severity}
                 dataKey={severity}

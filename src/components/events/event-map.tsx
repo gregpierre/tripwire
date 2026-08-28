@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { SEVERITY_META, SEVERITY_ORDER } from "@/lib/event-display";
+import { SEVERITY_BANDS, SEVERITY_META } from "@/lib/event-display";
 import type { TriggerEvent } from "@/lib/api/types";
 
 /**
@@ -23,7 +23,7 @@ export function EventMap({ events }: { events: TriggerEvent[] }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          {SEVERITY_ORDER.map((severity) => (
+          {SEVERITY_BANDS.map((severity) => (
             <li key={severity} className="flex items-center gap-1.5 text-xs">
               <span
                 aria-hidden
