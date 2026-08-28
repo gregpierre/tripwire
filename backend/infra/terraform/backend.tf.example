@@ -1,0 +1,17 @@
+# Remote state. Copy to backend.tf and fill in after running
+# scripts/bootstrap_state.sh, which creates the bucket and lock table.
+#
+# State for this stack contains the DynamoDB table name, queue URLs and role
+# ARNs. It does NOT contain the signing key value (ignore_changes keeps it out
+# of diffs, but it IS in state) — so the bucket must be private, encrypted and
+# versioned. The bootstrap script sets all three.
+
+terraform {
+  backend "s3" {
+    bucket         = "tripwire-tfstate-CHANGEME"
+    key            = "tripwire/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "tripwire-tfstate-lock"
+    encrypt        = true
+  }
+}

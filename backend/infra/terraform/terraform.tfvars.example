@@ -1,0 +1,26 @@
+region      = "us-east-1"
+environment = "dev"
+
+# Leave empty on the first apply, then set it to the listener_base_url output
+# and apply again. Tokens generated before this is set will point nowhere.
+listener_base_url = ""
+
+# Used for honey email addresses and DNS tokens. Make it look ordinary — a
+# domain called "canarytokens" announces itself.
+canary_domain = "mail.internal-notify.com"
+
+dashboard_url = "https://tripwire.example.com"
+cors_origins  = ["https://tripwire.example.com"]
+
+# From Person B's Cognito stack.
+cognito_user_pool_id = ""
+cognito_client_id    = ""
+
+alert_from_email = "alerts@example.com"
+alarm_email      = "you@example.com"
+
+geoip_provider     = "ipapi"
+trusted_proxy_hops = 1
+
+# Turn on only in a dedicated, empty AWS account. See docs/CLOUDTRAIL.md.
+enable_cloudtrail_ingest = false

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+tripwire.db
+tripwire.db-wal
+tripwire.db-shm
+.env
+infra/terraform/.terraform/
+infra/terraform/.build/
+infra/terraform/backend.tf
+infra/terraform/terraform.tfvars
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
