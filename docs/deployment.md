@@ -1,0 +1,133 @@
+# Deployment
+
+TripWire deploys to Vercel as a standard Next.js app. There is no build
+configuration to write — the parts that need care are the environment
+variables and the Cognito settings that reference the deployed URL.
+
+## Prerequisites
+
+Both steps below need **your** credentials, so they can't be automated:
+
+- A GitHub account (to host the repo)
+- A Vercel account (sign in with GitHub is simplest)
+
+---
+
+## 1. Push to GitHub
+
+The repo is initialised with all work committed on `main`, but has no remote.
+
+```bash
+# Create an empty repo on github.com (do NOT initialise it with a README),
+# then from the project root:
+git remote add origin git@github.com:<you>/tripwire.git
+git push -u origin main
+```
+
+If SSH isn't set up on this machine (`ssh -T git@github.com` fails with
+`Permission denied (publickey)`), either add an SSH key, or use HTTPS with a
+personal access token:
+
+```bash
+git remote add origin https://github.com/<you>/tripwire.git
+git push -u origin main   # username = your handle, password = a PAT
+```
+
+### Before pushing publicly
+
+Already verified in this repo, but worth re-checking if you add anything:
+
+```bash
+git ls-files | grep '\.env'          # must return nothing but .env.local.example
+git grep -nIE "AKIA[A-Z0-9]{16}"     # must return nothing
+```
+
+`.env.local` is gitignored. Every generated honeytoken key is deliberately
+hyphenated so it can't match the AWS pattern — see
+`docs/token-types/aws-access-key.md` for why that matters.
+
+---
+
+## 2. Deploy to Vercel
+
+### Option A — dashboard (recommended)
+
+1. vercel.com → **Add New… → Project** → import the GitHub repo.
+2. Framework preset should auto-detect **Next.js**. Leave build settings alone.
+3. Add the environment variables below **before** the first deploy.
+4. Deploy.
+
+### Option B — CLI
+
+```bash
+npx vercel login
+npx vercel link
+npx vercel env add NEXT_PUBLIC_COGNITO_USER_POOL_ID production
+npx vercel env add NEXT_PUBLIC_COGNITO_CLIENT_ID production
+npx vercel env add NEXT_PUBLIC_COGNITO_REGION production
+npx vercel --prod
+```
+
+### Environment variables
+
+| Variable | Value | Required |
+|---|---|---|
+| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | e.g. `us-east-1_EdEnINLFE` | Yes |
+| `NEXT_PUBLIC_COGNITO_CLIENT_ID` | your app client id | Yes |
+| `NEXT_PUBLIC_COGNITO_REGION` | e.g. `us-east-1` | Yes |
+| `NEXT_PUBLIC_MOCK_LATENCY` | omit in production | No |
+
+Set all three for **Production**, and for Preview too if you want preview
+deploys to authenticate.
+
+These are `NEXT_PUBLIC_` and therefore visible in the browser bundle. That's
+correct, not a leak: a public pool id and app client id are designed to be
+public, exactly like an OAuth client id. They identify *which* pool to talk
+to; they authorise nothing. See `docs/cognito-setup.md`.
+
+**If the variables are missing**, the app still builds and runs — it just
+renders "Auth not configured" and lets you through to the (mocked) dashboard,
+because `RequireAuth` deliberately doesn't gate when Cognito is unconfigured.
+Convenient for a preview link; not what you want in production.
+
+---
+
+## 3. Cognito settings for the deployed URL
+
+The app uses the Cognito SDK directly rather than the Hosted UI, so there are
+**no callback URLs to configure** — nothing redirects to Cognito and back.
+Sign-up, confirmation, and login all happen against the SDK from your own
+pages. This is one of the payoffs of skipping the Hosted UI.
+
+What does still need attention:
+
+- **Email delivery.** A pool using "Send email with Cognito" is capped at ~50
+  messages/day, which is fine for a demo. Anything real needs SES.
+- **Password policy and MFA** are pool-level and apply to the deployed app
+  exactly as they do locally.
+
+---
+
+## 4. Verify the deployment
+
+Do these against the live URL, not localhost:
+
+1. **Signed-out routing.** Visit `/dashboard` — it should redirect to
+   `/login?next=%2Fdashboard`. This proves `proxy.ts` runs on Vercel.
+2. **Full auth round trip.** Sign up → receive the emailed code → confirm →
+   log in → land on the dashboard → log out. This is the one flow that
+   genuinely cannot be verified locally, because it needs a real inbox.
+3. **The `?next=` return path.** From signed out, hit `/events`, log in, and
+   confirm you land on `/events` rather than `/dashboard`.
+4. **Map tiles.** Open `/events` and confirm OpenStreetMap tiles load over
+   HTTPS. They do locally; a mixed-content or CSP problem would only show up
+   on a deployed origin.
+5. **Both themes.** Toggle light/dark in the sidebar footer.
+
+### Known production difference
+
+The dev-only mock account switcher in the sidebar **disappears in production**
+— it's behind a `process.env.NODE_ENV === "production"` early return, which
+the bundler eliminates. In production every signed-in user sees the seeded
+`usr_demo` dataset, since there is no real backend yet to give them data of
+their own. That's expected for this stage and documented in the README.

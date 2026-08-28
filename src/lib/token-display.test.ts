@@ -55,7 +55,13 @@ describe("getMetadataFields", () => {
       metadata: {
         type: "aws-access-key",
         mode: "live",
-        accessKeyId: "AKIAIOSFODNN7EXAMPLE",
+        // Deliberately NOT a pattern-valid AWS key, even in a test fixture.
+        // A live-mode key really would match `AKIA` + 16 alphanumerics — but
+        // committing such a string is exactly what
+        // docs/token-types/aws-access-key.md warns against, since GitHub
+        // secret scanning would report it and AWS would act on the report.
+        // The assertion below is about the MODE label, not this value.
+        accessKeyId: "AKIA-LIVE-EXAMPLE-REDACTED",
         region: "us-east-1",
         placementHint: "~/.aws/credentials",
       },

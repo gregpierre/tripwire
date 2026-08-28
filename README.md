@@ -208,6 +208,10 @@ npm run test      # tests only
 npm run build     # production build
 ```
 
+Deploying to Vercel — including the environment variables, why no Cognito
+callback URLs are needed, and what to verify against the live URL — is in
+[`docs/deployment.md`](docs/deployment.md).
+
 `NEXT_PUBLIC_MOCK_LATENCY` controls simulated API latency (`0` instant, `1`
 default, `3` slow for inspecting loading states).
 
