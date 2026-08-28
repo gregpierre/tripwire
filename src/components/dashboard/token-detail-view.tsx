@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TokenStatusAction } from "@/components/dashboard/token-status-action";
+import { EventFeed } from "@/components/events/event-feed";
 import { useToken } from "@/hooks/use-tokens";
 import { ApiError } from "@/lib/api/types";
 import { formatDateTime, getMetadataFields, TOKEN_TYPE_META } from "@/lib/token-display";
@@ -133,12 +134,15 @@ export function TokenDetailView({ tokenId }: { tokenId: string }) {
                 <dd>{formatDateTime(token.createdAt)}</dd>
               </div>
             </dl>
-            <p className="text-muted-foreground mt-4 text-xs">
-              Full trigger history lands in chunk 9.
-            </p>
           </CardContent>
         </Card>
       </div>
+
+      {/* Same feed component as /events, scoped to this token. */}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium">Trigger history</h2>
+        <EventFeed tokenId={token.id} />
+      </section>
     </div>
   );
 }
