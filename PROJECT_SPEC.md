@@ -298,6 +298,30 @@ Verified by forging the cookie against a running server: the response is 200
 but contains only skeleton markup — no token data leaks. Forging it buys an
 empty shell.
 
+### Visual verification (added during chunk 11)
+
+There's no browser tool in this environment, so the polish pass was verified
+by actually screenshotting the running app:
+
+- **Quick checks:** `firefox --headless --profile "$(mktemp -d)" --screenshot
+  out.png --window-size=1400,900 URL`. Captures at the `load` event, so it
+  shows loading skeletons rather than hydrated content — fine for layout and
+  colour, useless for charts.
+- **Hydrated checks:** installed `playwright` ad hoc (`npx playwright install
+  firefox`), scripted `waitUntil: "networkidle"` + `waitForSelector` on real
+  content, set the `tripwire_has_session` cookie to pass `proxy.ts`, and used
+  `colorScheme: "dark"` for the dark pass. This is the only way to see the
+  Recharts chart and the Leaflet map, both of which render client-side only.
+  Playwright was uninstalled afterwards rather than left as an unused
+  dependency.
+- To screenshot authenticated routes, `src/proxy.ts` was temporarily moved
+  aside and the `NEXT_PUBLIC_COGNITO_*` vars blanked (which makes
+  `RequireAuth` pass through). Both restored immediately after.
+
+**This caught three real bugs no test would have** — see the chunk 11 commit
+message. Worth repeating the lesson: unit tests verify behaviour, not that
+the thing looks right or even renders.
+
 ### Testing note (added during chunk 6)
 
 No browser tool is available in this environment, so UI verification uses

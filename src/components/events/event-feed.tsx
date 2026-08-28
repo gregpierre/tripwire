@@ -168,7 +168,11 @@ export function EventFeed({ tokenId }: { tokenId?: string } = {}) {
               }
             />
           ) : (
-            <EventTable events={events} onSelect={setSelected} />
+            <EventTable
+              events={events}
+              onSelect={setSelected}
+              hideTokenColumn={Boolean(tokenId)}
+            />
           )}
         </>
       )}

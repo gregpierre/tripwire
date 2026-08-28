@@ -22,9 +22,14 @@ import type { TriggerEvent } from "@/lib/api/types";
 interface EventTableProps {
   events: TriggerEvent[];
   onSelect: (event: TriggerEvent) => void;
+  /**
+   * Hides the Token column. On a token-scoped feed every row would repeat
+   * the same id, which is pure noise in a column that costs real width.
+   */
+  hideTokenColumn?: boolean;
 }
 
-export function EventTable({ events, onSelect }: EventTableProps) {
+export function EventTable({ events, onSelect, hideTokenColumn }: EventTableProps) {
   return (
     <div className="overflow-x-auto rounded-lg border">
       <Table>
@@ -32,7 +37,7 @@ export function EventTable({ events, onSelect }: EventTableProps) {
           <TableRow>
             <TableHead>When</TableHead>
             <TableHead>Severity</TableHead>
-            <TableHead>Token</TableHead>
+            {!hideTokenColumn && <TableHead>Token</TableHead>}
             <TableHead>Source</TableHead>
             <TableHead>Agent</TableHead>
           </TableRow>
@@ -58,7 +63,7 @@ export function EventTable({ events, onSelect }: EventTableProps) {
                 <TableCell className="whitespace-nowrap">
                   <div className="flex flex-col">
                     <span className="text-sm">{formatRelativeTime(event.timestamp)}</span>
-                    <span className="text-muted-foreground font-mono text-[11px]">
+                    <span className="text-muted-foreground data-value text-[11px]">
                       {formatDateTime(event.timestamp)}
                     </span>
                   </div>
@@ -66,15 +71,17 @@ export function EventTable({ events, onSelect }: EventTableProps) {
                 <TableCell>
                   <SeverityBadge severity={event.severity} />
                 </TableCell>
-                <TableCell>
-                  <span className="flex items-center gap-1.5">
-                    <TypeIcon className="text-muted-foreground size-3.5 shrink-0" />
-                    <span className="font-mono text-xs">{event.tokenId}</span>
-                  </span>
-                </TableCell>
+                {!hideTokenColumn && (
+                  <TableCell>
+                    <span className="flex items-center gap-1.5">
+                      <TypeIcon className="text-muted-foreground size-3.5 shrink-0" />
+                      <span className="data-value text-xs">{event.tokenId}</span>
+                    </span>
+                  </TableCell>
+                )}
                 <TableCell className="whitespace-nowrap">
                   <div className="flex flex-col">
-                    <span className="font-mono text-xs">{event.sourceIp}</span>
+                    <span className="data-value text-xs">{event.sourceIp}</span>
                     <span className="text-muted-foreground text-[11px]">
                       {event.geolocation.city}, {event.geolocation.countryCode}
                     </span>
@@ -88,7 +95,7 @@ export function EventTable({ events, onSelect }: EventTableProps) {
                         aria-label="Automated tool"
                       />
                     )}
-                    <span className="font-mono text-xs">
+                    <span className="data-value text-xs">
                       {shortenUserAgent(event.userAgent)}
                     </span>
                   </span>
