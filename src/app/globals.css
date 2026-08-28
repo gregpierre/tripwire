@@ -5,6 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Severity palette for the event feed — see src/lib/event-display.ts.
+     Refined further in the chunk 11 polish pass. */
+  --color-severity-critical: var(--severity-critical);
+  --color-severity-warning: var(--severity-warning);
+  --color-severity-info: var(--severity-info);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -64,6 +69,25 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  /* Severity = a STATUS palette, deliberately fixed rather than themed.
+     Validated with the dataviz validator against this app's real card
+     surfaces (#ffffff light / #171717 dark), adjacent-pair mode, since these
+     render as adjacent stacked segments.
+
+     The first attempt used the app's red/orange (#e7000b/#e17100) and HARD
+     FAILED the normal-vision floor at deltaE 14.0 (<15) — full-colour readers
+     genuinely can't separate that red from that orange. Darkening the amber
+     for contrast made it far worse, not better: #b45309 vs red measures
+     deltaE 1.8 under deuteranopia, i.e. identical. These two steps sit
+     deltaE 28.4 apart (normal) / 24.4 (CVD) instead.
+
+     Known, accepted: warning is 1.83:1 on the light surface. That's a
+     relievable contrast WARN, and the relief is present — every severity
+     carries a text label in the legend and badge, and the event table on the
+     same page is the table view. Severity is never colour-alone. */
+  --severity-critical: #d03b3b;
+  --severity-warning: #fab219;
+  --severity-info: #737373;
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -99,6 +123,12 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  /* Same two status steps (a status palette is fixed, not re-themed); only
+     the neutral shifts, since that one is chart ink rather than a status
+     colour. All three clear 3:1 on the dark card. */
+  --severity-critical: #d03b3b;
+  --severity-warning: #fab219;
+  --severity-info: #a1a1a1;
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
