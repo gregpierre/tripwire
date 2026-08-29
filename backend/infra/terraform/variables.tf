@@ -133,3 +133,18 @@ variable "alarm_email" {
   type        = string
   default     = ""
 }
+
+variable "listener_reserved_concurrency" {
+  description = <<-EOT
+    Concurrency reserved for the public listener. This both guarantees the
+    listener capacity and caps it.
+
+    Use -1 (no reservation) on a new AWS account: the default account limit is
+    10 concurrent executions and AWS will not let the unreserved pool fall
+    below 10, so any reservation is rejected. That is not a loss of protection
+    there — the account-wide cap of 10 is stricter than a reservation of 20.
+    Once the quota is raised, set this back to 20.
+  EOT
+  type        = number
+  default     = 20
+}

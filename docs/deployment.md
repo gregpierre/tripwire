@@ -131,3 +131,54 @@ The dev-only mock account switcher in the sidebar **disappears in production**
 the bundler eliminates. In production every signed-in user sees the seeded
 `usr_demo` dataset, since there is no real backend yet to give them data of
 their own. That's expected for this stage and documented in the README.
+
+---
+
+## Pointing the dashboard at the deployed backend
+
+The backend stack is deployed by Terraform (`backend/infra/terraform/`). After
+`terraform apply`, the value the dashboard needs is:
+
+```
+NEXT_PUBLIC_API_BASE_URL = <terraform output management_api_url>
+```
+
+That is the **management** API, not the listener, and it takes no trailing
+slash. Set it in the Vercel project's environment variables and redeploy —
+Next.js inlines `NEXT_PUBLIC_*` at build time, so an existing deployment will
+not pick it up.
+
+Leaving the variable **unset** is a supported state, not a broken one: the app
+falls back to the seeded fixtures. That is deliberate for a public demo URL,
+which otherwise depends on a backend being up and costs money to keep running.
+
+The concrete deployed values are kept in `DEPLOYMENT.local.md`, which is
+gitignored. The listener URL is embedded in every generated honeytoken, so
+publishing it would let anyone who finds a planted token identify it as a
+decoy by searching for the hostname.
+
+### Two things Terraform cannot finish for you
+
+- **SES sender verification.** `alert_from_email` must be a verified SES
+  identity, and a sandboxed account can only send *to* verified addresses
+  (200/day). Verification requires clicking a link in the inbox.
+- **SNS subscription confirmation.** The ops-alarm subscription is created in
+  `PendingConfirmation` and stays there until the emailed link is clicked.
+  Until then, stack-health alarms fire into nothing.
+
+### New-account gotcha: Lambda concurrency
+
+A fresh AWS account is capped at **10** concurrent Lambda executions, and AWS
+refuses to let the unreserved pool fall below 10 — so any
+`reserved_concurrent_executions` fails with `InvalidParameterValueException`.
+Set `listener_reserved_concurrency = -1` until the quota is raised.
+
+This is not a loss of protection on such an account: the account-wide cap of 10
+is stricter than the reservation would have been. Request an increase with:
+
+```bash
+aws service-quotas request-service-quota-increase \
+  --service-code lambda --quota-code L-B99A9384 --desired-value 1000
+```
+
+then set the variable back to `20`.

@@ -14,3 +14,4 @@ infra/terraform/terraform.tfvars
 *.tfstate
 *.tfstate.backup
 .terraform.lock.hcl
+infra/terraform/tfplan

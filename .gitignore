@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Deployed environment specifics. Kept out of the public repo on purpose: the
+# listener URL is embedded in every honeytoken, so publishing it lets anyone
+# who finds a planted token identify it as a decoy.
+*.local.md

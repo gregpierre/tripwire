@@ -61,7 +61,14 @@ resource "aws_lambda_function" "listener" {
 
   # Keeps a warm container around so the first trigger of the day isn't the
   # slow one. Cheap at this concurrency.
-  reserved_concurrent_executions = 20
+  #
+  # Set to -1 (no reservation) on accounts that cannot afford one. A new AWS
+  # account has a total concurrency limit of 10 and AWS refuses to let the
+  # unreserved pool drop below 10, so ANY reservation fails there. Note this
+  # does not widen the blast radius on such an account: the account-wide cap of
+  # 10 is stricter than the 20 requested here. Raise the quota, then set
+  # listener_reserved_concurrency = 20 to get the guarantee back.
+  reserved_concurrent_executions = var.listener_reserved_concurrency
 
   depends_on = [aws_cloudwatch_log_group.listener]
 }
