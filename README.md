@@ -14,7 +14,7 @@ because it's guessing, it's wrong a lot. it cries wolf. after enough false
 alarms the people watching stop reading them carefully, and the one real alert
 arrives buried in noise.
 
-tripwire takes a different approach, and i think it's genuinely clever — i
+tripwire takes a different approach, and i think it's genuinely clever i
 didn't invent it, but building it taught me why it works. instead of trying to
 spot bad behaviour, you plant bait. you leave a file called `passwords.txt` on a
 shared drive. nobody needs it: your colleagues use the real password manager,
@@ -24,7 +24,7 @@ where they shouldn't be.
 
 that's the trick. the hard question is "was that behaviour malicious?" the easy
 question is "did anyone touch the thing that nobody has any reason to touch?"
-honeytokens — that's the name for this kind of bait — swap the hard question for
+honeytokens that's the name for this kind of bait swap the hard question for
 the easy one. my job was to build the thing that makes the bait, plants it, and
 tells you the second it gets touched.
 
@@ -34,7 +34,7 @@ live demo: [tripwires.cc](https://tripwires.cc)
 
 there are three parts, and they're simpler than they sound.
 
-it makes the bait. nine different kinds — fake cloud keys, fake api keys, fake
+it makes the bait. nine different kinds fake cloud keys, fake api keys, fake
 files, fake database rows, fake email addresses, tracking links, a few others.
 each one is generated to look exactly like the real version of that thing,
 because if the fake looks wrong an intruder ignores it and you catch nothing.
@@ -47,7 +47,7 @@ wholesale if someone dumped your database.
 then it watches. every piece of bait quietly points back at a server i run. the
 fake file has a link in it. the fake database row has a web address in one of
 its fields. so the moment someone uses the bait, a request arrives, and that
-request carries information with it — where it came from, what software made it,
+request carries information with it where it came from, what software made it,
 what exactly was asked for. the dashboard shows all of it: what's planted,
 what's been triggered, where from on a map, and how it looks over time.
 
@@ -62,7 +62,7 @@ fetch a preview whenever someone pastes a link. automated scanners sweep the
 whole internet looking for anything that responds. if i alerted on all of that,
 i'd have rebuilt the exact crying-wolf problem this thing exists to avoid.
 
-so a good chunk of the work went into sorting visits into categories — is this a
+so a good chunk of the work went into sorting visits into categories is this a
 search engine, a link preview, a scanner, or someone deliberately poking at it?
 — and scoring how alarming each one is. only the alarming ones send an alert.
 the rest still get recorded, because being able to look at the traffic that was
@@ -92,7 +92,7 @@ project looks like `AKIA-TW7X2QMD-DECOY41`. to a person skimming a file it still
 reads as a cloud key. to a scanner it doesn't match, because of the hyphens.
 
 there's a sequel, which is the part i actually find more useful. i added an
-automatic check so it couldn't happen again — and then it happened again anyway,
+automatic check so it couldn't happen again and then it happened again anyway,
 with a different kind of key, because my check only knew about the one type that
 had already burned me. guarding against the specific thing that went wrong is
 not the same as guarding against the category. the check now covers eight
@@ -110,7 +110,7 @@ and those two requirements pull against each other constantly.
 the other big one came from a bug where all my tests passed and the feature was
 completely broken. tests confirm the code does what you told it to. they don't
 confirm you told it the right thing. i check things against a running app now,
-not just a test suite — and that habit later caught something no test on either
+not just a test suite and that habit later caught something no test on either
 side could have found, where the frontend and the backend each had a perfectly
 sensible idea about how logging in should work, and their two sensible ideas
 were incompatible.
@@ -148,7 +148,7 @@ are explained in [docs/cognito-setup.md](docs/cognito-setup.md).
 
 ## the full technical detail
 
-this page is the short version. if you want the real engineering detail — the
+this page is the short version. if you want the real engineering detail the
 security decisions and why each one was made, the threat model, how each of the
-token types actually works and what it catches — it's all in the
+token types actually works and what it catches it's all in the
 [deep dive](docs/deep-dive.md).
