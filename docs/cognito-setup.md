@@ -1,7 +1,8 @@
 # AWS Cognito Setup
 
-TripWire uses a Cognito User Pool for real authentication (the rest of the app
-runs on mock data, but auth is genuine — see `PROJECT_SPEC.md` for why).
+TripWire uses a Cognito User Pool for real authentication. Auth was built
+against the real service from the start, before the backend existed, because
+it is the one part of the app where a convincing mock teaches you nothing.
 
 This document is the setup runbook **and** the record of *why* each setting is
 what it is. The "why" matters more than the clicks: the console UI changes, the
