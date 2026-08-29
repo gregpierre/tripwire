@@ -10,7 +10,7 @@ look; get alerted the moment one is touched.
 > authentication: sign in, deploy tokens through the wizard, see them on the
 > dashboard.
 >
-> The public demo at [tripwire-ten.vercel.app](https://tripwire-ten.vercel.app)
+> The public demo at [tripwires.cc](https://tripwires.cc)
 > runs on seeded data, deliberately: `NEXT_PUBLIC_API_BASE_URL` is unset there,
 > which selects the mock layer. That keeps a public URL from depending on a
 > backend that may not be running, and it is a one-variable switch, not a

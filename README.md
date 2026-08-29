@@ -28,7 +28,7 @@ honeytokens — that's the name for this kind of bait — swap the hard question
 the easy one. my job was to build the thing that makes the bait, plants it, and
 tells you the second it gets touched.
 
-live demo: [tripwire-ten.vercel.app](https://tripwire-ten.vercel.app)
+live demo: [tripwires.cc](https://tripwires.cc)
 
 ## what it actually does
 
