@@ -55,6 +55,9 @@ export function StatusBadge({
     <span
       className={cn(
         "inline-flex h-5 w-fit shrink-0 items-center gap-1.5 rounded-full border px-2 font-mono text-[11px] font-medium tracking-wide whitespace-nowrap",
+        // Armed -> triggered is the one state change on this screen that
+        // means something. Cross-fade it so the eye catches it.
+        "transition-status",
         config.className,
         className,
       )}
@@ -71,7 +74,10 @@ export function StatusBadge({
         )}
         <span
           aria-hidden
-          className={cn("relative inline-flex size-1.5 rounded-full", config.dotClassName)}
+          className={cn(
+            "transition-status relative inline-flex size-1.5 rounded-full",
+            config.dotClassName,
+          )}
         />
       </span>
       {config.label}

@@ -299,3 +299,74 @@
     animation: tripwire-pulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Motion
+   ---------------------------------------------------------------------------
+   Two durations and two easings, defined once so every animated thing in the
+   app moves the same way. Polish should be felt, not noticed: nothing here
+   travels more than a few pixels, nothing overshoots, nothing bounces.
+
+   --ease-out is for things arriving (they decelerate into place).
+   --ease-standard is for state changes on something already on screen.
+
+   Everything is wrapped so a viewer who has asked their OS for reduced motion
+   gets the same interface with no movement — the reduced-motion block at the
+   bottom is the authority, not a courtesy.
+   --------------------------------------------------------------------------- */
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Cards arriving in a list. The upward travel is small on purpose: enough to
+   read as "this arrived", not enough to look like it flew in. */
+@keyframes tripwire-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-enter {
+    animation: tripwire-enter var(--duration-base) var(--ease-out) both;
+    /* Set by the list; the fallback keeps a lone card from waiting. */
+    animation-delay: var(--enter-delay, 0ms);
+  }
+}
+
+/* Interactive surfaces settle on one transition instead of each component
+   inventing its own. Colour and shadow only — no layout properties, which are
+   the ones that cost a frame. */
+.transition-surface {
+  transition-property: background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+/* A status change is the one moment on this screen that carries real meaning
+   — armed to triggered is the product doing its job. It cross-fades rather
+   than snapping, slowly enough to catch the eye moving down a list of cards. */
+.transition-status {
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

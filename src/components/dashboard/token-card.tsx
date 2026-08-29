@@ -1,5 +1,7 @@
 "use client";
 
+import type React from "react";
+
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 
@@ -15,9 +17,12 @@ import { TokenTypeIcon } from "@/components/shared/token-type-icon";
 export function TokenCard({
   token,
   catalogue,
+  index = 0,
 }: {
   token: Token;
   catalogue?: TokenTypesResponse;
+  /** Position in the list, used only to stagger the entrance. */
+  index?: number;
 }) {
   const typeLabel = tokenTypeLabel(token.type, catalogue);
   const isTriggered = token.status === "triggered";
@@ -26,8 +31,12 @@ export function TokenCard({
 
   return (
     <Card
+      style={{ "--enter-delay": `${Math.min(index, 8) * 25}ms` } as React.CSSProperties}
       className={cn(
-        "group relative gap-0 overflow-hidden transition-colors",
+        "group animate-enter transition-surface relative gap-0 overflow-hidden",
+        // Lifts very slightly on hover so a card reads as reachable. The
+        // border carries most of the signal; the shadow is nearly subliminal.
+        "hover:border-border hover:shadow-sm",
         isTriggered && "border-status-triggered/35",
         isDisabled && "opacity-70",
       )}
@@ -44,7 +53,7 @@ export function TokenCard({
             <span
               title={typeLabel}
               className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-md border",
+                "transition-status flex size-8 shrink-0 items-center justify-center rounded-md border",
                 isTriggered
                   ? "border-status-triggered/25 bg-status-triggered-bg text-status-triggered"
                   : "bg-muted/60 text-muted-foreground border-transparent",

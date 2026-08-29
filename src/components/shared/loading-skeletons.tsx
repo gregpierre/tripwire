@@ -8,28 +8,40 @@ import { Skeleton } from "@/components/ui/skeleton";
  * the layout jumping when the real content lands.
  */
 
+/**
+ * Deliberately mirrors TokenCard's real structure — same padding, same icon
+ * size, same two-row header, same bordered action row. A skeleton whose
+ * proportions differ from the thing it stands in for causes the layout to
+ * jump when data lands, which reads as jank even though nothing is slow.
+ *
+ * Kept in step by hand: if TokenCard's shape changes, this has to follow.
+ */
 export function TokenCardSkeleton() {
   return (
-    <div className="bg-card flex flex-col gap-4 rounded-xl border p-5">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-3">
-          <Skeleton className="size-9 shrink-0 rounded-md" />
-          <div className="flex flex-col gap-1.5">
-            <Skeleton className="h-3.5 w-36" />
-            <Skeleton className="h-3 w-20" />
-          </div>
+    <div className="bg-card flex flex-col gap-0 rounded-xl border">
+      <div className="flex flex-col gap-2.5 px-6 pt-6 pb-4">
+        <div className="flex items-center gap-2.5">
+          <Skeleton className="size-8 shrink-0 rounded-md" />
+          <Skeleton className="h-3.5 w-40" />
         </div>
-        <Skeleton className="h-5 w-16 rounded-full" />
+        <div className="flex items-center justify-between gap-2">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-5 w-20 rounded-full" />
+        </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-2/3" />
+
+      <div className="flex flex-col gap-4 px-6 pb-6">
+        <div className="grid grid-cols-[5.5rem_1fr] gap-y-1.5">
+          <Skeleton className="h-3 w-14" />
+          <Skeleton className="h-3 w-6" />
+          <Skeleton className="h-3 w-16" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+        <Skeleton className="h-3 w-3/4" />
+        <div className="flex justify-end border-t pt-3">
+          <Skeleton className="h-7 w-24 rounded-md" />
+        </div>
       </div>
-      <div className="flex gap-1.5">
-        <Skeleton className="h-5 w-12 rounded-full" />
-        <Skeleton className="h-5 w-16 rounded-full" />
-      </div>
-      <Skeleton className="ml-auto h-7 w-20 rounded-md" />
     </div>
   );
 }

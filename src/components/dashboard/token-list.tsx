@@ -91,8 +91,13 @@ export function TokenList() {
 
       {!isLoading && !isError && tokens.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {tokens.map((token) => (
-            <TokenCard key={token.token_id} token={token} catalogue={catalogue} />
+          {tokens.map((token, i) => (
+            <TokenCard
+              key={token.token_id}
+              token={token}
+              catalogue={catalogue}
+              index={i}
+            />
           ))}
         </div>
       )}
