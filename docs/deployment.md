@@ -92,7 +92,48 @@ Convenient for a preview link; not what you want in production.
 
 ---
 
-## 3. Cognito settings for the deployed URL
+## 3. Attach a custom domain
+
+Vercel's generated `*.vercel.app` URL is permanent. A custom domain is added
+*alongside* it, not instead of it — which is the source of the one real gotcha
+below.
+
+1. Vercel project → **Settings → Domains** → add `tripwires.cc`.
+2. Create the DNS records Vercel shows you at your registrar:
+   - apex (`tripwires.cc`) → an **A** record to Vercel's anycast IP, or an
+     `ALIAS`/`ANAME` if the registrar supports one.
+   - `www` → a **CNAME** to `cname.vercel-dns.com`.
+
+   Or point the nameservers at Vercel and let it manage both records.
+3. Wait for the domain to verify. Propagation is usually minutes; the TLS
+   certificate is issued automatically once the records check out.
+4. Mark one form as **primary** so the other 301-redirects to it. Serve one
+   canonical hostname, not two.
+
+Nothing changes in Cognito. Because the app talks to the SDK directly instead
+of the Hosted UI, no callback URL is tied to the domain — see the next section.
+
+### The old URL still resolves, and CORS will not
+
+`tripwire-ten.vercel.app` keeps serving the same deployment after the custom
+domain is attached, so every link already shared still loads. But the backend's
+allowlist is an exact list of origins (`cors_origins` in
+`backend/infra/terraform/terraform.tfvars`). If the new domain is the only
+entry, the dashboard loaded from the old URL renders perfectly and then fails
+every API call — which reads as a broken backend, not as a CORS rejection.
+
+Keep both listed while the domain settles, and drop the old one deliberately:
+
+```hcl
+cors_origins = ["https://tripwires.cc", "https://tripwire-ten.vercel.app"]
+```
+
+Editing that file changes nothing by itself; the allowlist only moves on the
+next `terraform apply`.
+
+---
+
+## 4. Cognito settings for the deployed URL
 
 The app uses the Cognito SDK directly rather than the Hosted UI, so there are
 **no callback URLs to configure** — nothing redirects to Cognito and back.
@@ -108,7 +149,7 @@ What does still need attention:
 
 ---
 
-## 4. Verify the deployment
+## 5. Verify the deployment
 
 Do these against the live URL, not localhost:
 
