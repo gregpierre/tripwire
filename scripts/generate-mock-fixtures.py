@@ -114,29 +114,68 @@ tokens[-1]["status"] = "disabled"
 events.sort(key=lambda e: e["ts"], reverse=True)
 
 # --- sanitise --------------------------------------------------------------
-# The backend's decoy generator emits PATTERN-VALID AWS keys on purpose: a
-# decoy has to look real to fool an attacker. That is correct for something
-# you plant, and wrong for something you commit — GitHub secret scanning
-# reports such a key to AWS, which runs its automated leaked-credential
-# response. Hyphens break the AKIA+16 pattern while keeping it readable as an
-# AWS key. src/lib/api/fixtures.test.ts enforces this.
+# The backend's decoy generator emits PATTERN-VALID credentials on purpose: a
+# decoy has to look real to fool an attacker. That is correct for something you
+# plant and wrong for something you commit — a secret scanner cannot tell the
+# difference, so it reports the key to the issuer, who runs their automated
+# leaked-credential response. You have manufactured an incident out of
+# something that was never real, and GitHub push protection blocks the push.
+#
+# This is NOT a one-off per provider. `fake_api_key(prefix)` takes the prefix
+# from a user-supplied option (management.py advertises "sk_live / gh_pat /
+# xoxb"), and decoys.py plants glpat- and AKCp8- credentials, so the set of
+# shapes that can land here is open-ended. Hence a table, not a special case.
+#
+# Each entry rewrites the *body* of the credential while leaving the prefix
+# legible, so the fixture still reads as the kind of key it is meant to be.
+# src/lib/api/fixtures.test.ts enforces that this ran.
 _ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+# (regex, how to rebuild it defanged from the match).
+# The lambda receives the match so a rule can keep part of the original.
+_CREDENTIAL_PATTERNS = [
+    # AWS access key id. Replacing the underscore is not an option here — the
+    # pattern is AKIA + 16 alnum with no separator — so hyphens go inside.
+    (r"AKIA[A-Z0-9]{16}", lambda m, tag: f"AKIA-{tag}"),
+    # Stripe-style secret/publishable/restricted keys. Breaking `_` after the
+    # environment word is enough to defeat sk_live_[A-Za-z0-9]{24,}.
+    (r"\b(sk|pk|rk)_(live|test)_[0-9a-zA-Z]{24,}",
+     lambda m, tag: f"{m.group(1)}-{m.group(2)}-{tag}"),
+    # GitHub personal access tokens, classic and fine-grained.
+    (r"\bgh[pousr]_[0-9A-Za-z]{36}", lambda m, tag: f"{m.group(0)[:3]}-{tag}"),
+    (r"\bgithub_pat_[0-9A-Za-z_]{22,}", lambda m, tag: f"github-pat-{tag}"),
+    # Slack bot/user/app tokens. The prefix itself has to break: the pattern is
+    # xox[baprs]- followed by alnum/hyphens, which is precisely the shape of
+    # the tag we substitute in, so keeping "xoxb-" would still match.
+    (r"\bxox[baprs]-[0-9A-Za-z-]{10,}", lambda m, tag: f"xox-{m.group(0)[3]}-{tag}"),
+    # GitLab PAT and JFrog Artifactory — both planted by decoys.py.
+    (r"\bglpat-[0-9A-Za-z_-]{20,}", lambda m, tag: f"glpat-{tag}"),
+    (r"\bAKCp8[0-9A-Za-z]{20,}", lambda m, tag: f"AKCp8-{tag}"),
+    # Google API key.
+    (r"\bAIza[0-9A-Za-z_-]{35}", lambda m, tag: f"AIza-{tag}"),
+]
+
 _seen: dict[str, str] = {}
 
-def _defang(m):
-    real = m.group(0)
-    if real not in _seen:
-        block = "".join(random.choice(_ALNUM) for _ in range(8))
-        _seen[real] = f"AKIA-{block}-DECOY{random.randint(10, 99)}"
-    return _seen[real]
+def _defang(build):
+    def replace(m):
+        real = m.group(0)
+        if real not in _seen:
+            block = "".join(random.choice(_ALNUM) for _ in range(8))
+            _seen[real] = build(m, f"{block}-DECOY{random.randint(10, 99)}")
+        return _seen[real]
+    return replace
 
 def dump(obj):
-    return re.sub(r"AKIA[A-Z0-9]{16}", _defang, json.dumps(obj, indent=2)) + "\n"
+    text = json.dumps(obj, indent=2)
+    for pattern, build in _CREDENTIAL_PATTERNS:
+        text = re.sub(pattern, _defang(build), text)
+    return text + "\n"
 
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "tokens.json").write_text(dump({"usr_demo": tokens}))
 (OUT / "events.json").write_text(dump({"usr_demo": events}))
-print(f"defanged {len(_seen)} pattern-valid AWS keys")
+print(f"defanged {len(_seen)} pattern-valid credential(s)")
 print("wrote fixtures:",
       {t["status"] for t in tokens},
       {e["classification"] for e in events})
