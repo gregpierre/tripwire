@@ -33,6 +33,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.local.example
+# The backend's example config is documentation, not a secret, and the setup
+# instructions in backend/README.md and docs/deep-dive.md tell you to copy it.
+!backend/.env.example
 
 # vercel
 .vercel
